@@ -367,6 +367,44 @@ def page(session: Session) -> None:
                 "Labelled matches missed by blocking never reach scoring and are not counted as false negatives here; "
                 "see blocking recall."
             ).classes("idem-muted text-xs")
+        rv = m["review"]
+        with panel():
+            section("Configuration review (labelled data)")
+            ui.label(
+                f"Reviewed configuration fingerprint {rv.fingerprint} - bind a DecisionPolicy with "
+                "reviewed_fingerprint= so scores from any other weights or missing policy are refused. "
+                f"{rv.labelled_pairs} labelled pairs, {rv.labelled_in_candidates} reached scoring, "
+                f"{rv.missed_by_blocking} missed by blocking."
+            ).classes("idem-muted text-xs").mark("review-fingerprint")
+            table(
+                m["review_policy_rows"],
+                [
+                    ("policy", "Missing policy"),
+                    ("insufficient", "Insufficient evidence"),
+                    ("threshold", "Best-F1 threshold"),
+                    ("precision", "Precision"),
+                    ("recall", "Recall"),
+                    ("f1", "F1"),
+                ],
+                mark="review-policy-table",
+                pagination=None,
+            )
+            table(
+                m["review_field_rows"],
+                [
+                    ("field", "Field"),
+                    ("weight", "Weight"),
+                    ("missing_matches", "Missing in matches"),
+                    ("sim_matches", "Mean sim (matches)"),
+                    ("sim_non_matches", "Mean sim (non-matches)"),
+                    ("separation", "Separation"),
+                    ("f1_without", "Best F1 without field"),
+                ],
+                mark="review-field-table",
+                pagination=None,
+            )
+            for w in rv.warnings:
+                notice(w, "warn" if not w.startswith("in-sample") else "info")
         section("Results (select a row for evidence)")
         detail = ui.column().classes("w-full")
         scores_by_rank = m["scores"]

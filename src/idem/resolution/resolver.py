@@ -14,12 +14,29 @@ Methods (edges below ``threshold`` are rejected first):
 
 Methods other than the linkage methods reject edges below ``threshold`` before clustering.
 * ``one_to_one``           - maximum-weight bipartite assignment (Hungarian) between exactly
-  two sources; records may remain unmatched.
+  two sources; records may remain unmatched. Must-link pairs are validated up front (each
+  must join the two sources, and a record may appear in at most one must-link pair) and are
+  pre-assigned: their records are reserved, so the assignment never adds a second partner.
+  Incompatible must-link constraints raise ``ConfigurationError``. The assignment is sparse
+  and component-wise: eligible cross-source edges are split into connected components and
+  each component is solved with the Hungarian algorithm on its own matrix (maximum-weight
+  matching decomposes over components, so the result is the same optimum). Records without an
+  eligible edge never enter a matrix. ``max_assignment_size`` caps rows + cols of any single
+  component; a larger component raises ``ConfigurationError`` (the limit is never raised
+  implicitly). Cost is O(sum of component_size³).
 
-Must-link pairs are merged first. The representative of a cluster is its smallest record
-key (policy ``min_key``). Clusters of size ≥ 3 containing member pairs without a direct
-accepted edge are flagged ``transitive``. Graph connectivity alone never proves identity;
-the caller owns durable identifiers and crosswalks.
+Constraints are checked when the policy is built: a cannot-link pair whose records are joined
+by the transitive closure of must-link (e.g. must-link A-B, B-C with cannot-link A-C) raises
+``ConfigurationError``, so must-link merging can never place a forbidden pair together.
+Must-link pairs are merged first; their endpoints are added to the node set and count
+toward ``max_nodes``. Cannot-link pairs only forbid merges: a pair naming a record outside
+the node universe (nodes, edge endpoints and must-link endpoints) cannot apply and is
+reported in ``warnings``. The limit covers the whole cluster universe; the internal
+union-find is strict, so no record can enter after the limit check. The
+representative of a cluster is its smallest record key (policy ``min_key``). Clusters of
+size ≥ 3 containing member pairs without a direct accepted edge are flagged ``transitive``.
+Graph connectivity alone never proves identity; the caller owns durable identifiers and
+crosswalks.
 """
 
 from __future__ import annotations
@@ -65,15 +82,43 @@ class ResolutionPolicy:
     must_link: tuple[tuple[RecordKey, RecordKey], ...] = ()
     cannot_link: tuple[tuple[RecordKey, RecordKey], ...] = ()
     max_nodes: int = 5_000
+    max_assignment_size: int = 400
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
             raise ConfigurationError(f"method must be one of {METHODS}")
+        if self.max_nodes < 1:
+            raise ConfigurationError("max_nodes must be >= 1")
+        if self.max_assignment_size < 2:
+            raise ConfigurationError("max_assignment_size must be >= 2")
         if not 0.0 <= self.threshold <= 1.0:
             raise ConfigurationError("threshold must be in [0, 1]")
         overlap = {frozenset(p) for p in self.must_link} & {frozenset(p) for p in self.cannot_link}
         if overlap:
             raise ConfigurationError("a pair cannot be both must-link and cannot-link")
+        self._check_constraints_satisfiable()
+
+    def _check_constraints_satisfiable(self) -> None:
+        """Reject cannot-link pairs that the transitive closure of must-link forces together.
+
+        Messages name ``cannot_link`` positions only, never record identifiers.
+        """
+        for i, (a, b) in enumerate(self.cannot_link):
+            if a == b:
+                raise ConfigurationError(f"cannot_link[{i}] pairs a record with itself")
+        if not self.must_link or not self.cannot_link:
+            return
+        closure: UnionFind[RecordKey] = UnionFind()
+        for a, b in self.must_link:
+            closure.union(a, b)
+        bad = [i for i, (a, b) in enumerate(self.cannot_link) if closure.connected(a, b)]
+        if bad:
+            shown = ", ".join(f"cannot_link[{i}]" for i in bad[:10])
+            more = f" and {len(bad) - 10} more" if len(bad) > 10 else ""
+            raise ConfigurationError(
+                f"unsatisfiable constraints: {shown}{more} joins records that must-link pairs "
+                "force into the same cluster (transitively)"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,9 +176,14 @@ class Resolver:
         node_set = set(nodes)
         for e in all_edges:
             node_set.update((e.a, e.b))
+        for a, b in p.must_link:
+            node_set.update((a, b))
         node_list = sorted(node_set)
         if len(node_list) > p.max_nodes:
             raise ConfigurationError(f"resolution limited to {p.max_nodes} nodes")
+        forced: set[frozenset[RecordKey]] = set()
+        if p.method == "one_to_one":
+            forced = self._validate_one_to_one_must_link(node_list)
         cannot = {frozenset(x) for x in p.cannot_link}
         rejected: list[RejectedEdge] = []
         accepted: list[Edge] = []
@@ -149,7 +199,17 @@ class Resolver:
             else:
                 candidates.append(e)
 
-        uf: UnionFind[RecordKey] = UnionFind(node_list)
+        inert = [
+            i for i, (a, b) in enumerate(p.cannot_link) if a not in node_set or b not in node_set
+        ]
+        if inert:
+            shown = ", ".join(f"cannot_link[{i}]" for i in inert[:10])
+            more = f" and {len(inert) - 10} more" if len(inert) > 10 else ""
+            warnings.append(
+                f"{shown}{more} names a record outside the node universe; constraint not applied"
+            )
+
+        uf: UnionFind[RecordKey] = UnionFind(node_list, strict=True)
         members: dict[RecordKey, set[RecordKey]] = {k: {k} for k in node_list}
 
         def violates(ra: RecordKey, rb: RecordKey) -> bool:
@@ -178,7 +238,7 @@ class Resolver:
             accepted, extra = self._agglomerative(candidates, uf, members, violates, merge)
             rejected.extend(extra)
         else:
-            accepted, extra = self._one_to_one(candidates, node_list, merge)
+            accepted, extra = self._one_to_one(candidates, node_list, forced, merge)
             rejected.extend(extra)
 
         accepted_set = {frozenset((e.a, e.b)) for e in accepted}
@@ -256,42 +316,94 @@ class Resolver:
                 rejected.append(RejectedEdge(e, reason))
         return accepted, rejected
 
+    def _validate_one_to_one_must_link(self, nodes: list[RecordKey]) -> set[frozenset[RecordKey]]:
+        """Check one-to-one cardinality of must-link pairs; return the forced pairs.
+
+        Error messages name the offending ``must_link`` index, never record identifiers.
+        """
+        if len({k.source for k in nodes}) != 2:
+            raise ConfigurationError("one_to_one requires records from exactly two sources")
+        forced: set[frozenset[RecordKey]] = set()
+        owner: dict[RecordKey, int] = {}
+        for i, (a, b) in enumerate(self.policy.must_link):
+            pair = frozenset((a, b))
+            if a == b or pair in forced:
+                continue
+            if a.source == b.source:
+                raise ConfigurationError(
+                    f"one_to_one: must_link[{i}] joins two records from the same source"
+                )
+            for key in (a, b):
+                if key in owner:
+                    raise ConfigurationError(
+                        f"one_to_one: must_link[{i}] reuses a record already forced by "
+                        f"must_link[{owner[key]}]; a record can have at most one partner"
+                    )
+            owner[a] = owner[b] = i
+            forced.add(pair)
+        return forced
+
     def _one_to_one(
         self,
         candidates: list[Edge],
         nodes: list[RecordKey],
+        forced: set[frozenset[RecordKey]],
         merge: Callable[[RecordKey, RecordKey], None],
     ) -> tuple[list[Edge], list[RejectedEdge]]:
+        """Assign the records not reserved by must-link pairs (already merged by the caller)."""
         sources = sorted({k.source for k in nodes})
-        if len(sources) != 2:
-            raise ConfigurationError("one_to_one requires records from exactly two sources")
-        left = [k for k in nodes if k.source == sources[0]]
-        right = [k for k in nodes if k.source == sources[1]]
-        li = {k: i for i, k in enumerate(left)}
-        ri = {k: j for j, k in enumerate(right)}
-        weights: list[list[float | None]] = [[None] * len(right) for _ in left]
-        by_pair: dict[tuple[int, int], Edge] = {}
+        reserved = {k for pair in forced for k in pair}
+        eligible: list[tuple[RecordKey, RecordKey, Edge]] = []  # (left key, right key, edge)
         rejected: list[RejectedEdge] = []
         cannot = {frozenset(x) for x in self.policy.cannot_link}
+        accepted: list[Edge] = []
         for e in candidates:
+            if frozenset((e.a, e.b)) in forced:
+                accepted.append(e)
+                continue
             if e.a.source == e.b.source:
                 rejected.append(RejectedEdge(e, "same-source edge ignored by one_to_one"))
+                continue
+            if e.a in reserved or e.b in reserved:
+                rejected.append(RejectedEdge(e, "record already paired by a must-link pair"))
                 continue
             lk, rk = (e.a, e.b) if e.a.source == sources[0] else (e.b, e.a)
             if frozenset((lk, rk)) in cannot:
                 rejected.append(RejectedEdge(e, "cannot-link pair"))
                 continue
-            weights[li[lk]][ri[rk]] = e.score
-            by_pair[(li[lk], ri[rk])] = e
-        accepted = []
-        chosen = set()
-        for i, j, _ in assign(weights, max_size=max(400, len(left) + len(right))):
-            e = by_pair[(i, j)]
-            merge(e.a, e.b)
-            accepted.append(e)
-            chosen.add((i, j))
-        for key, e in by_pair.items():
-            if key not in chosen:
+            eligible.append((lk, rk, e))
+
+        # Sparse decomposition: only records with an eligible edge, one matrix per component.
+        components: UnionFind[RecordKey] = UnionFind()
+        for lk, rk, _ in eligible:
+            components.union(lk, rk)
+        by_component: dict[RecordKey, list[tuple[RecordKey, RecordKey, Edge]]] = defaultdict(list)
+        for item in eligible:
+            by_component[components.find(item[0])].append(item)
+        limit = self.policy.max_assignment_size
+        chosen: set[tuple[RecordKey, RecordKey]] = set()
+        for root in sorted(by_component):
+            items = by_component[root]
+            left = sorted({lk for lk, _, _ in items})
+            right = sorted({rk for _, rk, _ in items})
+            if len(left) + len(right) > limit:
+                raise ConfigurationError(
+                    f"one_to_one: a connected component has {len(left)} + {len(right)} records, "
+                    f"above max_assignment_size={limit}; tighten the threshold or blocking, or "
+                    "raise the limit explicitly"
+                )
+            li = {k: i for i, k in enumerate(left)}
+            ri = {k: j for j, k in enumerate(right)}
+            weights: list[list[float | None]] = [[None] * len(right) for _ in left]
+            for lk, rk, e in items:
+                weights[li[lk]][ri[rk]] = e.score
+            for i, j, _ in assign(weights, max_size=limit):
+                chosen.add((left[i], right[j]))
+        for lk, rk, e in eligible:
+            if (lk, rk) in chosen:
+                merge(e.a, e.b)
+                accepted.append(e)
+            else:
                 rejected.append(RejectedEdge(e, "not selected by one-to-one assignment"))
         return accepted, rejected
 

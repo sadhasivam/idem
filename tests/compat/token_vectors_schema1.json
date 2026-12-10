@@ -1,0 +1,1087 @@
+{
+ "description": "Frozen cross-release token vectors for canonical schema 1. Synthetic inputs; key = bytes 0x00..0x1f (public test vector). Never edit: a difference is a breaking change requiring a new schema/policy version.",
+ "canonical_schema": "1",
+ "recorded_with": {
+  "idem": "0.3.0",
+  "us_rules": "idem.us.pub28@2024.10-r1",
+  "unicode": "16.0.0"
+ },
+ "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "vectors": [
+  {
+   "id": "customer-00",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "C00123"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,6:C00123,",
+   "token": "yAr08Bxtouyz"
+  },
+  {
+   "id": "customer-01",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "0042"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,4:0042,",
+   "token": "P_4FZnuPvtmG"
+  },
+  {
+   "id": "customer-02",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "00"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,2:00,",
+   "token": "5blORfUBpQnt"
+  },
+  {
+   "id": "customer-03",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "é"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,2:é,",
+   "token": "gG0XVba12UEp"
+  },
+  {
+   "id": "customer-04",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "é"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,2:é,",
+   "token": "gG0XVba12UEp"
+  },
+  {
+   "id": "customer-05",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "Ünïcödé-ID"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,14:Ünïcödé-ID,",
+   "token": "fPJOWJn0_76M"
+  },
+  {
+   "id": "customer-06",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "a,1:b"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,5:a,1:b,",
+   "token": "8vw1dECyATD8"
+  },
+  {
+   "id": "customer-07",
+   "kind": "customer",
+   "namespace": "stripe.customer",
+   "input": {
+    "customer_id": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   },
+   "payload": "10:idem.token,1:1,8:customer,15:stripe.customer,256:9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,",
+   "token": "ttMPldDAHOB2"
+  },
+  {
+   "id": "customer-08",
+   "kind": "customer",
+   "namespace": "partner-a.customer",
+   "input": {
+    "customer_id": "C00123"
+   },
+   "payload": "10:idem.token,1:1,8:customer,18:partner-a.customer,6:C00123,",
+   "token": "Q0bpK2FarhCa"
+  },
+  {
+   "id": "source-record-00",
+   "kind": "source_record",
+   "namespace": "dnb.phase2",
+   "input": {
+    "source_namespace": "fedex.shipper",
+    "source_record_id": "0042"
+   },
+   "payload": "10:idem.token,1:1,13:source_record,10:dnb.phase2,13:fedex.shipper,4:0042,",
+   "token": "gw8XigLeECQ_"
+  },
+  {
+   "id": "source-record-01",
+   "kind": "source_record",
+   "namespace": "dnb.phase2",
+   "input": {
+    "source_namespace": "fedex.recipient",
+    "source_record_id": "0042"
+   },
+   "payload": "10:idem.token,1:1,13:source_record,10:dnb.phase2,15:fedex.recipient,4:0042,",
+   "token": "q71cQ__iTYuh"
+  },
+  {
+   "id": "source-record-02",
+   "kind": "source_record",
+   "namespace": "dnb.phase2",
+   "input": {
+    "source_namespace": "crm",
+    "source_record_id": "C-001"
+   },
+   "payload": "10:idem.token,1:1,13:source_record,10:dnb.phase2,3:crm,5:C-001,",
+   "token": "diGE4lMxHnzi"
+  },
+  {
+   "id": "source-record-03",
+   "kind": "source_record",
+   "namespace": "dnb.phase2",
+   "input": {
+    "source_namespace": "a,1:b",
+    "source_record_id": "c"
+   },
+   "payload": "10:idem.token,1:1,13:source_record,10:dnb.phase2,5:a,1:b,1:c,",
+   "token": "e0a2LvJoF29z"
+  },
+  {
+   "id": "source-record-04",
+   "kind": "source_record",
+   "namespace": "dnb.phase2",
+   "input": {
+    "source_namespace": "a",
+    "source_record_id": "b,1:c"
+   },
+   "payload": "10:idem.token,1:1,13:source_record,10:dnb.phase2,1:a,5:b,1:c,",
+   "token": "0lptRrESgzMk"
+  },
+  {
+   "id": "address-example-claude-md",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "Pennsylvania",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 North Main Street, Apartment 4B"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,9:N MAIN ST,6:APT 4B,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "IIhbzdGQLjfb"
+  },
+  {
+   "id": "address-zip-leading-zero",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Boston",
+     "administrative_area": "MA",
+     "postal_code": "02108",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,2:10,6:ELM ST,~~~6:BOSTON,2:MA,5:02108,",
+   "token": "e70hlrRLcv6d"
+  },
+  {
+   "id": "address-zip-plus4-nine-digits",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "021081234",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,2:10,6:ELM ST,~~~12:PHILADELPHIA,2:PA,10:02108-1234,",
+   "token": "h1-FevyNHNJo"
+  },
+  {
+   "id": "address-zip-plus4-space",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "02108 1234",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,2:10,6:ELM ST,~~~12:PHILADELPHIA,2:PA,10:02108-1234,",
+   "token": "h1-FevyNHNJo"
+  },
+  {
+   "id": "address-zip-plus4-hyphen",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "02108-1234",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,2:10,6:ELM ST,~~~12:PHILADELPHIA,2:PA,10:02108-1234,",
+   "token": "h1-FevyNHNJo"
+  },
+  {
+   "id": "address-predirectional",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "100 North Main Street"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:100,9:N MAIN ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "6vqvZISJv70n"
+  },
+  {
+   "id": "address-directional-is-street-name",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "100 North Street"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:100,8:NORTH ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "3yvx0bj_NCoO"
+  },
+  {
+   "id": "address-postdirectional",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "100 Main Street Northwest"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:100,10:MAIN ST NW,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "MYZ37b-qQEI9"
+  },
+  {
+   "id": "address-directional-pair-name",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Bethesda",
+     "administrative_area": "MD",
+     "postal_code": "20814",
+     "country_code": "US",
+     "address_lines": [
+      "7900 East West Highway"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,4:7900,13:EAST WEST HWY,~~~8:BETHESDA,2:MD,5:20814,",
+   "token": "0pUWfyYWmcvE"
+  },
+  {
+   "id": "address-directional-no-suffix-postdir-preserved",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "100 Main North"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:100,10:MAIN NORTH,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "eqQ7iAXjZMZ-"
+  },
+  {
+   "id": "address-saint-not-street",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "200 Saint John Street"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:200,13:SAINT JOHN ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "so90PuYvIolZ"
+  },
+  {
+   "id": "address-st-john-st",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "200 St. John St."
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:200,10:ST JOHN ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "LPx2xAJXywi4"
+  },
+  {
+   "id": "address-locality-saint-abbrev-preserved",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "St. Louis",
+     "administrative_area": "MO",
+     "postal_code": "63101",
+     "country_code": "US",
+     "address_lines": [
+      "1 Market St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,1:1,9:MARKET ST,~~~8:ST LOUIS,2:MO,5:63101,",
+   "token": "jVN7yi1zECqd"
+  },
+  {
+   "id": "address-po-box-plain",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "PO Box 12"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:PO_BOX,~~~2:12,~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "c9BKbZd1nH6l"
+  },
+  {
+   "id": "address-po-box-dotted",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "P.O. Box 12"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:PO_BOX,~~~2:12,~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "c9BKbZd1nH6l"
+  },
+  {
+   "id": "address-po-box-spaced",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "P O Box 12"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:PO_BOX,~~~2:12,~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "c9BKbZd1nH6l"
+  },
+  {
+   "id": "address-po-box-post-office",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "Post Office Box 0012"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:PO_BOX,~~~4:0012,~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "cl5NNMgBxTXR"
+  },
+  {
+   "id": "address-po-box-pob",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "POB 12"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:PO_BOX,~~~2:12,~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "c9BKbZd1nH6l"
+  },
+  {
+   "id": "address-unit-apt-4",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St Apt 4"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,5:APT 4,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "nBAlQXkxvx9N"
+  },
+  {
+   "id": "address-unit-apt-5",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St Apt 5"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,5:APT 5,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "HqFY2sNN5wOg"
+  },
+  {
+   "id": "address-unit-suite",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "500 Market Street Suite 200"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:500,9:MARKET ST,7:STE 200,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "puIPNlNgLgy1"
+  },
+  {
+   "id": "address-unit-pound",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St #4B"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,4:# 4B,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "mdHZ_WML35qe"
+  },
+  {
+   "id": "address-unit-apt-pound",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St Apt. #4"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,5:APT 4,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "nBAlQXkxvx9N"
+  },
+  {
+   "id": "address-unit-type-not-equated",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St Unit 4"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,6:UNIT 4,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "5QGRhWb_GWCD"
+  },
+  {
+   "id": "address-unit-second-line",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St",
+      "Apartment 4B"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,6:APT 4B,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "Nze2WRdckORp"
+  },
+  {
+   "id": "address-unit-first-line",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "Suite 9",
+      "123 Main St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,5:STE 9,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "hPp_-ICIzqJG"
+  },
+  {
+   "id": "address-unit-no-id-designator",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St Rear"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,4:REAR,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "xAbWGjGU3Iyl"
+  },
+  {
+   "id": "address-unit-word-as-street-name",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Ocean Front"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,11:OCEAN FRONT,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "zp8zzTTKeW7f"
+  },
+  {
+   "id": "address-unit-without-suffix",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Broadway Apt 4"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,8:BROADWAY,5:APT 4,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "klPIjLlE-f13"
+  },
+  {
+   "id": "address-hyphenated-number",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Forest Hills",
+     "administrative_area": "NY",
+     "postal_code": "11375",
+     "country_code": "US",
+     "address_lines": [
+      "123-45 Queens Boulevard"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,6:123-45,11:QUEENS BLVD,~~~12:FOREST HILLS,2:NY,5:11375,",
+   "token": "iYYaqUeyuP_I"
+  },
+  {
+   "id": "address-fractional-number",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "12 1/2 Oak Avenue"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,6:12 1/2,7:OAK AVE,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "h65D1fL5fXtY"
+  },
+  {
+   "id": "address-unicode-preserved",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "500 Calle Ñandú"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:500,13:CALLE ÑANDÚ,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "QFNBW83_ke7q"
+  },
+  {
+   "id": "address-unicode-nfd-to-nfc",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "500 Calle Ñandú"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:500,13:CALLE ÑANDÚ,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "QFNBW83_ke7q"
+  },
+  {
+   "id": "address-whitespace-collapsed",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "  123   Main\tSt  "
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "ItN8Kcti2g3B"
+  },
+  {
+   "id": "address-structured-only",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "premise": "123",
+     "thoroughfare": "North Main Street",
+     "sub_premise": "Apt 4B"
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,9:N MAIN ST,6:APT 4B,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "IIhbzdGQLjfb"
+  },
+  {
+   "id": "address-structured-and-lines-agree",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 N Main St"
+     ],
+     "premise": "123",
+     "thoroughfare": "North Main Street"
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,9:N MAIN ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "bQYa1XRpGrI-"
+  },
+  {
+   "id": "address-structured-unit-plus-line-street",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Main St"
+     ],
+     "sub_premise": "Ste 100"
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,7:MAIN ST,7:STE 100,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "Dm2jYQgpSjhX"
+  },
+  {
+   "id": "address-state-full-name",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Albany",
+     "administrative_area": "new york",
+     "postal_code": "12207",
+     "country_code": "US",
+     "address_lines": [
+      "1 Main St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,1:1,7:MAIN ST,~~~6:ALBANY,2:NY,5:12207,",
+   "token": "KvPC2Hs93G-6"
+  },
+  {
+   "id": "address-state-dotted",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Albany",
+     "administrative_area": "N.Y.",
+     "postal_code": "12207",
+     "country_code": "US",
+     "address_lines": [
+      "1 Main St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,1:1,7:MAIN ST,~~~6:ALBANY,2:NY,5:12207,",
+   "token": "KvPC2Hs93G-6"
+  },
+  {
+   "id": "address-territory-guam",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Hagatna",
+     "administrative_area": "GU",
+     "postal_code": "96910",
+     "country_code": "US",
+     "address_lines": [
+      "123 Marine Corps Drive"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,15:MARINE CORPS DR,~~~7:HAGATNA,2:GU,5:96910,",
+   "token": "A8LZnh7-Bwuz"
+  },
+  {
+   "id": "address-avenue-of-the-americas",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "New York",
+     "administrative_area": "NY",
+     "postal_code": "10036",
+     "country_code": "US",
+     "address_lines": [
+      "1211 Avenue of the Americas"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,4:1211,22:AVENUE OF THE AMERICAS,~~~8:NEW YORK,2:NY,5:10036,",
+   "token": "RIa8UYkGC6zF"
+  },
+  {
+   "id": "address-suffix-word-alone-is-name",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 Park"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,3:123,4:PARK,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "9RqcwtCfE5Uz"
+  },
+  {
+   "id": "address-highway-number-preserved",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "4500 County Road 5"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,4:4500,13:COUNTY ROAD 5,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "xSNIyOny233y"
+  },
+  {
+   "id": "address-dependent-locality-not-used",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "1 Main St"
+     ],
+     "dependent_locality": "Center City",
+     "sub_administrative_area": "Philadelphia County"
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,1:1,7:MAIN ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "1Ptelc9MOxge"
+  },
+  {
+   "id": "address-country-lowercase",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "19103",
+     "country_code": "us",
+     "address_lines": [
+      "1 Main St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,1:1,7:MAIN ST,~~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "1Ptelc9MOxge"
+  },
+  {
+   "id": "address-unknown-recipient-address",
+   "kind": "address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "address": {
+     "locality": "Portland",
+     "administrative_area": "ME",
+     "postal_code": "04101",
+     "country_code": "US",
+     "address_lines": [
+      "77 Harbor Rd"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,7:address,10:dnb.phase2,2:US,6:STREET,2:77,9:HARBOR RD,~~~8:PORTLAND,2:ME,5:04101,",
+   "token": "6mU9Gib5uHWU"
+  },
+  {
+   "id": "entity-address-00",
+   "kind": "entity_address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "organization_name": "Acme, Inc.",
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "Pennsylvania",
+     "postal_code": "19103",
+     "country_code": "US",
+     "address_lines": [
+      "123 North Main Street, Apartment 4B"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,14:entity_address,10:dnb.phase2,8:ACME INC,2:US,6:STREET,3:123,9:N MAIN ST,6:APT 4B,~~12:PHILADELPHIA,2:PA,5:19103,",
+   "token": "5-GH30yIJuGM"
+  },
+  {
+   "id": "entity-address-01",
+   "kind": "entity_address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "organization_name": "Société Générale S.A.",
+    "address": {
+     "locality": "Boston",
+     "administrative_area": "MA",
+     "postal_code": "02108",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,14:entity_address,10:dnb.phase2,23:SOCIÉTÉ GÉNÉRALE SA,2:US,6:STREET,2:10,6:ELM ST,~~~6:BOSTON,2:MA,5:02108,",
+   "token": "OJThkPS3Vpx7"
+  },
+  {
+   "id": "entity-address-02",
+   "kind": "entity_address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "organization_name": "O'Brien & Sons LLC",
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "021081234",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,14:entity_address,10:dnb.phase2,18:O'BRIEN & SONS LLC,2:US,6:STREET,2:10,6:ELM ST,~~~12:PHILADELPHIA,2:PA,10:02108-1234,",
+   "token": "vVSdBlGRc1mt"
+  },
+  {
+   "id": "entity-address-03",
+   "kind": "entity_address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "organization_name": "  Beta   Corp  ",
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "02108 1234",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,14:entity_address,10:dnb.phase2,9:BETA CORP,2:US,6:STREET,2:10,6:ELM ST,~~~12:PHILADELPHIA,2:PA,10:02108-1234,",
+   "token": "lBeJIvCej4t0"
+  },
+  {
+   "id": "entity-address-04",
+   "kind": "entity_address",
+   "namespace": "dnb.phase2",
+   "input": {
+    "organization_name": "Saint John Hardware",
+    "address": {
+     "locality": "Philadelphia",
+     "administrative_area": "PA",
+     "postal_code": "02108-1234",
+     "country_code": "US",
+     "address_lines": [
+      "10 Elm St"
+     ]
+    }
+   },
+   "payload": "10:idem.token,1:1,14:entity_address,10:dnb.phase2,19:SAINT JOHN HARDWARE,2:US,6:STREET,2:10,6:ELM ST,~~~12:PHILADELPHIA,2:PA,10:02108-1234,",
+   "token": "Xrvzg9CyHQ6F"
+  }
+ ]
+}

@@ -23,6 +23,7 @@ from idem.blocking import (
     PrefixBlock,
     SortedNeighborhood,
     blocking_recall,
+    evaluate_blocking,
 )
 from idem.contracts import Record, RecordKey, make_records
 from idem.errors import ConfigurationError, IdemError
@@ -33,7 +34,9 @@ from idem.matching import (
     DecisionPolicy,
     FieldComparison,
     Matcher,
+    MatcherReview,
     PairScore,
+    review_matcher,
 )
 from idem.matching.weighted import MissingPolicy
 from idem.resolution import Edge, Resolution, ResolutionPolicy, Resolver
@@ -175,12 +178,29 @@ def run_blocking(
         f: (sum(1 for r in left if r.get(f) is None), sum(1 for r in right if r.get(f) is None))
         for f in FIELDS
     }
+    rules = [build_rule(spec) for spec in rule_specs]
+    evaluation = evaluate_blocking(cs, truth, rules=rules, records=[*left, *right])
+    missed_rows = [
+        {
+            "id": str(i),
+            "left": a.record_id,
+            "right": b.record_id,
+            "left_name": by_key[a].get("name") or "",
+            "right_name": by_key[b].get("name") or "",
+            "why": "; ".join(
+                f"{rid}: {why}" for rid, why in evaluation.missed_reasons.get((a, b), {}).items()
+            ),
+        }
+        for i, (a, b) in enumerate(evaluation.missed_pairs)
+    ]
     return {
         "stats": cs.stats,
         "candidates": cs,
         "rows": rows,
         "truncated": len(cs.pairs) > MAX_CANDIDATE_ROWS,
-        "recall": blocking_recall(cs, truth),
+        "recall": evaluation.recall,
+        "evaluation": evaluation,
+        "missed_rows": missed_rows,
         "true_pairs": len(truth),
         "missing": missing,
         "rule_rows": [
@@ -191,6 +211,8 @@ def run_blocking(
                 "pairs": s.pairs_generated,
                 "unique": s.unique_pairs,
                 "exclusive": s.exclusive_pairs,
+                "true_found": round(evaluation.rule_recall.get(s.rule_id) or 0.0, 3),
+                "true_only": evaluation.rule_exclusive_true.get(s.rule_id, 0),
                 "no_key": s.records_without_key,
                 "largest": s.largest_block,
             }
@@ -278,6 +300,7 @@ def run_matching(
         truth,
         [round(x * 0.05, 2) for x in range(6, 21)],
     )
+    review_result = review_matcher(matcher, cs, records, truth)
     return {
         "scores": scores,
         "rows": rows,
@@ -291,7 +314,51 @@ def run_matching(
         "model_version": MODEL_VERSION,
         "nodes": sorted(records),
         "true_pairs": len(truth),
+        "review": review_result,
+        "review_policy_rows": review_policy_rows(review_result),
+        "review_field_rows": review_field_rows(review_result),
     }
+
+
+def _fmt(value: float | None, digits: int = 3) -> str:
+    return "—" if value is None else f"{value:.{digits}f}"
+
+
+def review_policy_rows(review: MatcherReview) -> list[dict[str, Any]]:
+    rows = []
+    for p in review.policies:
+        best = p.best
+        rows.append(
+            {
+                "id": p.missing_policy,
+                "policy": p.missing_policy
+                + (" (configured)" if p.missing_policy == review.missing_policy else ""),
+                "insufficient": p.insufficient,
+                "threshold": _fmt(best.threshold if best else None, 2),
+                "precision": _fmt(best.precision if best else None),
+                "recall": _fmt(best.recall if best else None),
+                "f1": _fmt(best.f1 if best else None),
+            }
+        )
+    return rows
+
+
+def review_field_rows(review: MatcherReview) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": f.field,
+            "field": f.field,
+            "weight": f.weight,
+            "missing_matches": "—"
+            if f.missing_in_matches is None
+            else f"{f.missing_in_matches:.0%}",
+            "sim_matches": _fmt(f.mean_similarity_matches),
+            "sim_non_matches": _fmt(f.mean_similarity_non_matches),
+            "separation": _fmt(f.separation),
+            "f1_without": _fmt(f.best_f1_without),
+        }
+        for f in review.fields
+    ]
 
 
 def compare_known_pair(

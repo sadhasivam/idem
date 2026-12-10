@@ -15,6 +15,7 @@ from idem.blocking import (
     PrefixBlock,
     SortedNeighborhood,
     blocking_recall,
+    evaluate_blocking,
 )
 from idem.contracts import Record, RecordKey, make_records
 from idem.errors import ConfigurationError, InputValueError
@@ -30,6 +31,7 @@ from idem.matching import (
     top_k_per_left,
 )
 from idem.resolution import (
+    METHODS,
     Edge,
     ResolutionPolicy,
     Resolver,
@@ -119,10 +121,120 @@ def test_oversized_and_limits() -> None:
         CandidateGenerator([ExactBlock("zip"), ExactBlock("zip")])
 
 
+def test_candidate_limit_enforced_during_generation() -> None:
+    """The limit is checked per pair, so one large block cannot allocate its full pair set first."""
+    import tracemalloc
+
+    def big(source: str) -> list[Record]:
+        rows = [{"id": str(i), "zip": "1"} for i in range(600)]
+        return make_records(rows, source=source, id_field="id", fields=["zip"])
+
+    left, right = big("L"), big("R")  # one block -> 360,000 potential pairs
+    gen = CandidateGenerator([ExactBlock("zip")], max_block_size=2_000, max_candidates=10)
+    tracemalloc.start()
+    try:
+        with pytest.raises(CandidateLimitError, match="more than 10 candidates"):
+            gen.generate(left, right)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 4 * 2**20  # building the full block pair set took ~43 MiB before the fix
+
+
+def test_candidate_limit_boundary_counts_unique_pairs() -> None:
+    rows = [{"id": str(i), "zip": "1", "name": "ACME"} for i in range(5)]
+    recs = make_records(rows, source="s", id_field="id", fields=["zip", "name"])
+    rules = [ExactBlock("zip"), PrefixBlock("name", 3)]  # both rules propose the same 10 pairs
+    assert len(CandidateGenerator(rules, max_candidates=10).generate(recs)) == 10
+    with pytest.raises(CandidateLimitError):
+        CandidateGenerator(rules, max_candidates=9).generate(recs)
+
+
+def test_multi_rule_union_matches_per_rule_sets() -> None:
+    rows = [
+        {"id": str(i), "zip": f"{i % 4}", "name": ["ACME CO", "ACME INC", "BETA", "ACMA"][i % 4]}
+        for i in range(24)
+    ]
+    for mode in ("dedupe", "link"):
+        if mode == "dedupe":
+            args: tuple[list[Record], ...] = (
+                make_records(rows, source="s", id_field="id", fields=["zip", "name"]),
+            )
+        else:
+            args = (
+                make_records(rows[:12], source="L", id_field="id", fields=["zip", "name"]),
+                make_records(rows[12:], source="R", id_field="id", fields=["zip", "name"]),
+            )
+        rules = [
+            ExactBlock("zip"),
+            PrefixBlock("name", 3),
+            InvertedIndexBlock("name"),
+            SortedNeighborhood("name", 3),
+        ]
+        per_rule = {
+            r.rule_id: {(p.left, p.right) for p in CandidateGenerator([r]).generate(*args)}
+            for r in rules
+        }
+        cs = CandidateGenerator(rules).generate(*args)
+        union = set().union(*per_rule.values())
+        assert [(p.left, p.right) for p in cs] == sorted(union)
+        for p in cs:
+            assert p.rules == tuple(
+                r.rule_id for r in rules if (p.left, p.right) in per_rule[r.rule_id]
+            )
+        for st in cs.stats.rules:
+            others = set().union(*(v for k, v in per_rule.items() if k != st.rule_id))
+            assert st.unique_pairs == len(per_rule[st.rule_id])
+            assert st.exclusive_pairs == len(per_rule[st.rule_id] - others)
+
+
 def test_blocking_recall() -> None:
     cs = CandidateGenerator([ExactBlock("zip")]).generate(LEFT, RIGHT)
     assert blocking_recall(cs, [(K("L", "1"), K("R", "9")), (K("L", "3"), K("R", "7"))]) == 0.5
     assert blocking_recall(cs, []) is None
+
+
+def test_evaluate_blocking_reports_recall_and_missed_matches() -> None:
+    rules = [ExactBlock("zip"), PrefixBlock("name", 4), SortedNeighborhood("city", 2)]
+    many = make_records(
+        [{"id": str(i), "name": f"Z{i}", "zip": "11111", "city": None} for i in range(4)],
+        source="R",
+        id_field="id",
+        fields=F,
+    )
+    right = [*RIGHT, *many]
+    left = [
+        *LEFT,
+        make_records(
+            [{"id": "4", "name": "Q", "zip": "11111", "city": None}],
+            source="L",
+            id_field="id",
+            fields=F,
+        )[0],
+    ]
+    cs = CandidateGenerator(rules, max_block_size=4, oversized="skip").generate(left, right)
+    truth = [
+        (K("L", "1"), K("R", "9")),  # same zip and name prefix: found
+        (K("L", "3"), K("R", "7")),  # left zip missing, different name, city window
+        (K("L", "4"), K("R", "0")),  # shared zip block 11111 has 5 records > 4: skipped
+    ]
+    ev = evaluate_blocking(cs, truth, rules=rules, records=[*left, *right])
+    assert (ev.labelled_pairs, ev.found, ev.missed) == (3, 1, 2)
+    assert ev.recall == 1 / 3
+    assert ev.pair_quality == 1 / ev.candidates
+    assert ev.reduction_ratio == cs.stats.reduction_ratio and ev.skipped_blocks == 1
+    assert ev.missed_pairs == ((K("L", "3"), K("R", "7")), (K("L", "4"), K("R", "0")))
+    assert ev.rule_recall["exact:zip"] == 1 / 3 and ev.rule_recall["prefix:name:4"] == 1 / 3
+    assert sum(ev.rule_exclusive_true.values()) == 0  # the one found pair came from two rules
+    r37 = ev.missed_reasons[(K("L", "3"), K("R", "7"))]
+    assert r37["exact:zip"] == "missing key (left)"
+    assert r37["prefix:name:4"] == "different block keys"
+    assert r37["sorted_neighborhood:city:2"] == "outside the sort window"
+    r40 = ev.missed_reasons[(K("L", "4"), K("R", "0"))]
+    assert r40["exact:zip"] == "shared block skipped as oversized"
+    assert r40["sorted_neighborhood:city:2"] == "missing key (both)"
+    assert "RecordKey" not in repr(ev) and "record_id" not in repr(ev)  # no keys in repr
+    assert evaluate_blocking(cs, []).recall is None
 
 
 def test_weighted_matcher_and_missing_policies() -> None:
@@ -206,6 +318,35 @@ def test_union_find_deterministic() -> None:
     uf.union(3, 2)
     assert uf.find(3) == 2 and uf.groups() == [[1], [2, 3]]
     assert connected_components([1, 2, 3, 4], [(4, 3)]) == [[1], [2], [3, 4]]
+    strict = UnionFind([1, 2], strict=True)
+    with pytest.raises(KeyError) as err:
+        strict.find(99)
+    assert "99" not in str(err.value)
+    with pytest.raises(KeyError):
+        strict.union(1, 99)
+    with pytest.raises(KeyError):
+        strict.add(99)
+    assert len(strict) == 2 and 99 not in strict
+
+
+def test_node_limit_covers_constraint_records() -> None:
+    a, b, c = K("s", "a"), K("s", "b"), K("s", "c")
+    with pytest.raises(ConfigurationError, match="limited to 2 nodes"):
+        Resolver(ResolutionPolicy(max_nodes=2, must_link=((b, c),))).resolve([a], [])
+    for method in METHODS:
+        if method == "one_to_one":
+            continue
+        res = Resolver(ResolutionPolicy(method, max_nodes=1, cannot_link=((b, c),))).resolve(
+            [a], []
+        )
+        assert [x.members for x in res.clusters] == [(a,)]
+        assert sum(x.size for x in res.clusters) <= 1
+        assert res.warnings == [
+            "cannot_link[0] names a record outside the node universe; constraint not applied"
+        ]
+    # A cannot-link between declared records is applied and produces no warning.
+    res = Resolver(ResolutionPolicy(cannot_link=((a, b),))).resolve([a, b], [Edge.of(a, b, 0.99)])
+    assert [x.size for x in res.clusters] == [1, 1] and not res.warnings
 
 
 def test_resolution_cannot_link_and_transitive_warning() -> None:
@@ -240,6 +381,130 @@ def test_hungarian_assignment() -> None:
         [l1, l2, r1, r2], [Edge.of(l1, r1, 0.9), Edge.of(l1, r2, 0.8), Edge.of(l2, r1, 0.85)]
     )
     assert {tuple(c.members) for c in res.clusters} == {(l1, r2), (l2, r1)}
+
+
+def test_one_to_one_must_link_reserves_records() -> None:
+    """A must-link pair is pre-assigned; the assignment must not give either record a second partner."""
+    l1, l2, r1, r2 = K("L", "1"), K("L", "2"), K("R", "1"), K("R", "2")
+    policy = ResolutionPolicy("one_to_one", 0.5, must_link=((l1, r1),))
+    res = Resolver(policy).resolve([l1, l2, r1, r2], [Edge.of(l1, r2, 0.9), Edge.of(l2, r2, 0.6)])
+    assert {tuple(c.members) for c in res.clusters} == {(l1, r1), (l2, r2)}
+    assert all(sum(k.source == "L" for k in c.members) <= 1 for c in res.clusters)
+    assert all(sum(k.source == "R" for k in c.members) <= 1 for c in res.clusters)
+    reasons = {(r.edge.a, r.edge.b): r.reason for r in res.rejected}
+    assert reasons[(l1, r2)] == "record already paired by a must-link pair"
+    # A must-link edge that was scored is reported as accepted, not re-assigned.
+    res2 = Resolver(policy).resolve([l1, r1, r2], [Edge.of(l1, r1, 0.7), Edge.of(l1, r2, 0.95)])
+    assert {tuple(c.members) for c in res2.clusters} == {(l1, r1), (r2,)}
+    assert Edge.of(l1, r1, 0.7) in res2.accepted
+
+
+def test_one_to_one_rejects_incompatible_must_link() -> None:
+    l1, l2, r1, r2 = K("L", "1"), K("L", "2"), K("R", "1"), K("R", "2")
+    nodes = [l1, l2, r1, r2]
+    with pytest.raises(ConfigurationError, match=r"must_link\[1\] reuses a record"):
+        Resolver(ResolutionPolicy("one_to_one", must_link=((l1, r1), (l1, r2)))).resolve(nodes, [])
+    with pytest.raises(ConfigurationError, match=r"must_link\[1\] reuses a record"):
+        Resolver(ResolutionPolicy("one_to_one", must_link=((l1, r1), (r1, l2)))).resolve(nodes, [])
+    with pytest.raises(ConfigurationError, match="same source") as err:
+        Resolver(ResolutionPolicy("one_to_one", must_link=((l1, l2),))).resolve(nodes, [])
+    assert "L" not in str(err.value).replace("one_to_one", "")  # no record identifiers leaked
+    # Repeating the same pair (either orientation) is not a conflict.
+    ok = Resolver(ResolutionPolicy("one_to_one", must_link=((l1, r1), (r1, l1)))).resolve(nodes, [])
+    assert {tuple(c.members) for c in ok.clusters} == {(l1, r1), (l2,), (r2,)}
+    # Other methods keep many-to-many semantics for must-link.
+    multi = ResolutionPolicy("single_linkage", must_link=((l1, r1), (l1, r2)))
+    assert [c.size for c in Resolver(multi).resolve(nodes, []).clusters] == [3, 1]
+
+
+def test_transitively_contradictory_constraints_rejected() -> None:
+    a, b, c, d = K("s", "a"), K("s", "b"), K("s", "c"), K("s", "d")
+    with pytest.raises(ConfigurationError, match="both must-link and cannot-link"):
+        ResolutionPolicy(must_link=((a, b),), cannot_link=((b, a),))
+    for method in METHODS:
+        with pytest.raises(ConfigurationError, match=r"unsatisfiable.*cannot_link\[1\]") as err:
+            ResolutionPolicy(method, must_link=((a, b), (c, b)), cannot_link=((a, d), (c, a)))
+        assert "'a'" not in str(err.value) and "'c'" not in str(err.value)
+    # Longer chain, either pair orientation.
+    with pytest.raises(ConfigurationError, match="unsatisfiable"):
+        ResolutionPolicy(must_link=((a, b), (c, d), (b, c)), cannot_link=((d, a),))
+    with pytest.raises(ConfigurationError, match="with itself"):
+        ResolutionPolicy(cannot_link=((a, a),))
+    # Consistent constraints still resolve; the forbidden pair is kept apart.
+    ok = ResolutionPolicy(
+        "connected_components", 0.8, must_link=((a, b),), cannot_link=((a, c), (b, d))
+    )
+    res = Resolver(ok).resolve([a, b, c, d], [])
+    assert [c_.members for c_ in res.clusters] == [(a, b), (c,), (d,)]
+    assert not res.conflicts
+
+
+def test_must_link_endpoint_outside_nodes_is_added() -> None:
+    a, b = K("s", "a"), K("s", "b")
+    res = Resolver(ResolutionPolicy("single_linkage", must_link=((a, b),))).resolve([a], [])
+    assert [c.members for c in res.clusters] == [(a, b)]
+
+
+def test_one_to_one_componentwise_equals_dense_optimum() -> None:
+    import random
+
+    rng = random.Random(7)
+    for _ in range(30):
+        left = [K("L", str(i)) for i in range(rng.randint(1, 9))]
+        right = [K("R", str(j)) for j in range(rng.randint(1, 9))]
+        weights: list[list[float | None]] = [
+            [round(rng.uniform(0.5, 1.0), 6) if rng.random() < 0.3 else None for _ in right]
+            for _ in left
+        ]
+        edges = [
+            Edge.of(lk, rk, w)
+            for lk, row in zip(left, weights, strict=True)
+            for rk, w in zip(right, row, strict=True)
+            if w is not None
+        ]
+        dense_total = sum(w for _, _, w in assign(weights))
+        res = Resolver(ResolutionPolicy("one_to_one", 0.5)).resolve(left + right, edges)
+        assert abs(sum(e.score for e in res.accepted) - dense_total) < 1e-9
+        for c in res.clusters:
+            assert sum(k.source == "L" for k in c.members) <= 1
+            assert sum(k.source == "R" for k in c.members) <= 1
+
+
+def test_one_to_one_assignment_limit_is_explicit_and_per_component() -> None:
+    # 1,000 disjoint pairs = 2,000 records: far above the per-component limit in total, but
+    # every component is 1 + 1, so it runs (the old dense matrix would have been 1,000 x 1,000).
+    n = 1_000
+    left = [K("L", f"{i:04d}") for i in range(n)]
+    right = [K("R", f"{i:04d}") for i in range(n)]
+    edges = [Edge.of(a, b, 0.9) for a, b in zip(left, right, strict=True)]
+    res = Resolver(ResolutionPolicy("one_to_one", 0.5, max_assignment_size=4)).resolve(
+        left + right, edges
+    )
+    assert len(res.accepted) == n and all(c.size == 2 for c in res.clusters)
+    # One component of 3 + 3 records exceeds a limit of 5: rejected, never silently raised.
+    star = [K("L", "a"), K("L", "b"), K("L", "c")]
+    targets = [K("R", "x"), K("R", "y"), K("R", "z")]
+    dense = [Edge.of(a, b, 0.8) for a in star for b in targets]
+    policy = ResolutionPolicy("one_to_one", 0.5, max_assignment_size=5)
+    with pytest.raises(ConfigurationError, match=r"3 \+ 3 records, above max_assignment_size=5"):
+        Resolver(policy).resolve(star + targets, dense)
+    assert (
+        len(
+            Resolver(ResolutionPolicy("one_to_one", 0.5, max_assignment_size=6))
+            .resolve(star + targets, dense)
+            .accepted
+        )
+        == 3
+    )
+    # Records without an eligible edge never count toward the limit.
+    lonely = [K("L", f"z{i}") for i in range(50)]
+    res = Resolver(ResolutionPolicy("one_to_one", 0.5, max_assignment_size=2)).resolve(
+        [*lonely, K("L", "a"), K("R", "x")], [Edge.of(K("L", "a"), K("R", "x"), 0.9)]
+    )
+    assert len(res.accepted) == 1
+    for bad in (0, 1):
+        with pytest.raises(ConfigurationError, match="max_assignment_size"):
+            ResolutionPolicy("one_to_one", max_assignment_size=bad)
 
 
 def test_shared_address_does_not_force_merge() -> None:

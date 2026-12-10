@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local / CI quality gate: lint, types, tests, wheel build, then for each interpreter a clean
+# Local / CI quality gate: lint, types, tests, wheel build + content check, then for each interpreter a clean
 # venv with the wheel installed offline (--offline --no-deps) and the full test suite run
 # against the *installed* wheel (not the source tree).
 #
@@ -17,6 +17,7 @@ PY=${PYTHON:-python}
 rm -rf dist && "$PY" -m build --wheel --sdist --outdir dist >/dev/null
 WHEEL=$(ls "$ROOT"/dist/idem_er-*.whl)
 echo "built: $(ls dist | tr '\n' ' ')"
+"$PY" tools/check_wheel.py "$WHEEL"
 
 for TARGET in "${@:-$PY}"; do
   ENV_DIR=$(mktemp -d)

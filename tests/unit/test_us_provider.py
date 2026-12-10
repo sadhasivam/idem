@@ -6,7 +6,14 @@ import pytest
 
 from idem import AddressProcessor
 from idem.address.providers.us import lexer
-from idem.address.providers.us.parser import parse_thoroughfare, parse_unit
+from idem.address.providers.us.parser import (
+    parse_po_box,
+    parse_premise,
+    parse_street,
+    parse_thoroughfare,
+    parse_unit,
+    special_format,
+)
 from idem.address.providers.us.rules import load_rules
 from idem.contracts import AddressType, OperationStatus, ValidationStatus
 from tests.conftest import us
@@ -125,3 +132,15 @@ def test_rules_tables_loaded() -> None:
     assert RULES.states["PW"] == ("PW", "freely_associated_state")
     assert RULES.states["AE"] == ("AE", "military")
     assert len({v for v in RULES.states.values()}) == 62
+
+
+def test_parsers_return_none_for_empty_token_sequences() -> None:
+    """Every segment parser is safe on an empty sequence (no IndexError), even when called directly."""
+    rules = load_rules()
+    assert parse_street((), rules) is None
+    assert special_format(()) is None
+    assert parse_unit((), rules) is None
+    assert parse_thoroughfare((), rules) is None
+    assert parse_premise(()) is None
+    assert parse_po_box(()) is None
+    assert parse_street(("123", "MAIN", "ST"), rules) is not None  # guard does not change behaviour

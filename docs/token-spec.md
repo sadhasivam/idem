@@ -49,6 +49,16 @@ address, ns=dnb.phase2, "123 North Main Street, Apartment 4B", Philadelphia, PA 
 These are verified in `tests/unit/test_tokenizer.py` against an independent reference
 computation.
 
+### Cross-release compatibility vectors
+`tests/compat/token_vectors_schema1.json` freezes 65 vectors: exact canonical payload bytes and
+token for every token type, including the 46 tokenizable golden US addresses, NFC-equivalent
+identifiers, delimiter-like characters and 256-character identifiers. They were recorded once
+with `tools/gen_token_vectors.py` (idem 0.3.0, US rules `idem.us.pub28@2024.10-r1`; the first
+vector equals the 0.1.0 KAT above). The generator refuses to overwrite the file.
+`tests/compat/test_token_compat.py` recomputes every vector on each supported Python version.
+A failure is a breaking change to schema `1`: keep the old behaviour, or introduce a new schema
+or policy version with its own frozen file.
+
 ## Input rules
 * **Namespace**: `[a-z0-9]([a-z0-9._-]{0,126}[a-z0-9])?`. Mandatory, no default.
 * **Identifiers** (customer_id, source_namespace, source_record_id): must be `str`. NFC

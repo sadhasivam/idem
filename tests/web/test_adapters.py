@@ -183,7 +183,12 @@ def test_blocking_and_matching_against_fixtures() -> None:
     r = AL.run_blocking(AL.DEFAULT_RULES, AL.default_mapping(), AL.default_mapping())
     s = r["stats"]
     assert s.total_possible_pairs == 40 * 55 and 0 < s.unique_candidates < s.total_possible_pairs
-    assert r["recall"] == 1.0
+    assert r["recall"] == 1.0 and r["evaluation"].missed == 0 and r["missed_rows"] == []
+    narrow = AL.run_blocking(AL.DEFAULT_RULES[:1], AL.default_mapping(), AL.default_mapping())
+    ev = narrow["evaluation"]
+    assert ev.missed == len(narrow["missed_rows"]) > 0
+    assert ev.found + ev.missed == ev.labelled_pairs == 33
+    assert all(row["why"] for row in narrow["missed_rows"])
     m = AL.run_matching(
         AL.DEFAULT_COMPARISONS,
         missing_policy="renormalize",
@@ -193,6 +198,16 @@ def test_blocking_and_matching_against_fixtures() -> None:
         review=0.75,
     )
     assert m["candidates"] == s.unique_candidates
+    rv = m["review"]
+    assert (
+        rv.fingerprint == AL.build_matcher(AL.DEFAULT_COMPARISONS, "renormalize", 0.5).fingerprint
+    )
+    assert rv.labelled_pairs == 33 and rv.missed_by_blocking == 0
+    assert [r["id"] for r in m["review_policy_rows"]] == ["renormalize", "penalize", "abstain"]
+    assert [r["field"] for r in m["review_field_rows"]] == [
+        c["field"] for c in AL.DEFAULT_COMPARISONS
+    ]
+    assert all(sp.config_fingerprint == rv.fingerprint for sp in m["scores"])
     assert m["confusion"].precision is not None and 0 < m["confusion"].recall <= 1
     with pytest.raises(Exception, match="weight"):
         AL.run_matching(

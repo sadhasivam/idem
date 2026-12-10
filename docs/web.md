@@ -8,8 +8,10 @@ public SDK API. The core SDK never imports it, and every number it shows comes f
 uv pip install "idem-er[web]"                 # or: pip install 'idem-er[web]'
 python -m idem.web --host 127.0.0.1 --port 8080 [--open]
 ```
-* The server binds to loopback by default. A non-loopback `--host` prints a warning (the app has
-  no authentication).
+* Loopback-only is enforced. A non-loopback `--host` (including `0.0.0.0` or any hostname other
+  than `localhost`) is refused with exit status 2 unless you also pass
+  `--allow-unauthenticated-remote`. The app has no authentication, so only opt in on a trusted
+  network. `run_app()` applies the same rule (`allow_remote=True`).
 * No CDN, remote fonts, telemetry or analytics. NiceGUI, Quasar, Vue, Plotly.js and ECharts are
   served from the installed packages. The browser smoke test fails if any request leaves
   127.0.0.1.
@@ -18,7 +20,7 @@ python -m idem.web --host 127.0.0.1 --port 8080 [--open]
 ## Architecture
 ```
 idem/web/
-  __main__.py            CLI (argparse; loopback check)
+  __main__.py            CLI (argparse; loopback enforced, explicit remote opt-in)
   app.py                 root() per browser tab: shell + ui.sub_pages routes; run_app()
   session.py             per-tab in-memory Session (forms, history, synthetic key, cancel event)
   navigation.py          NavItem model = capability-to-screen matrix
@@ -61,8 +63,8 @@ idem/web/
 | Similarity | `idem.algorithms` registry, similarity and distance functions | 0.2 | Implemented |
 | Phonetics | Soundex, Metaphone (English) | 0.2 | Implemented (alternate codes planned 0.4) |
 | Catalog | registry metadata plus planned roadmap | 0.2 | Implemented |
-| Blocking | `CandidateGenerator` and all 0.3 rules, recall vs labels | 0.3 | Implemented (uploads disabled) |
-| Matching | weighted `Matcher`, decision bands, evaluation, known-pair mode | 0.3 | Implemented (probabilistic engines planned 0.4) |
+| Blocking | `CandidateGenerator` and all 0.3 rules; recall, pair quality and missed matches with per-rule reasons (`evaluate_blocking`) | 0.3 | Implemented (uploads disabled) |
+| Matching | weighted `Matcher`, decision bands, evaluation, configuration review (`review_matcher`), known-pair mode | 0.3 | Implemented (probabilistic engines planned 0.4) |
 | Resolution | `Resolver`: connected components, constrained single, complete and average linkage, Hungarian | 0.5 subset | Implemented (dendrogram, DBSCAN planned) |
 | Benchmarks | thin runner over public SDK calls | 0.1+ | Implemented |
 | Docs | repository `docs/` (architecture, ADRs, specifications, roadmap) rendered as Markdown with Mermaid | — | Implemented |

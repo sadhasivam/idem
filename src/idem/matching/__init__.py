@@ -1,6 +1,7 @@
 """Matching (0.3): weighted similarity, deterministic rules, explicit decision bands."""
 
 from idem.matching.decision import Decision, DecisionPolicy
+from idem.matching.review import FieldReview, MatcherReview, PolicyReview, review_matcher
 from idem.matching.rules import Condition, DeterministicMatcher, DeterministicRule, RuleOutcome
 from idem.matching.weighted import (
     MODEL_VERSION,
@@ -21,9 +22,13 @@ __all__ = [
     "DeterministicRule",
     "FieldComparison",
     "FieldContribution",
+    "FieldReview",
     "MatchResult",
     "Matcher",
+    "MatcherReview",
     "PairScore",
+    "PolicyReview",
     "RuleOutcome",
+    "review_matcher",
     "top_k_per_left",
 ]

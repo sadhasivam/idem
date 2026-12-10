@@ -89,9 +89,9 @@
 | Algorithm | Specific acceptance criteria |
 |---|---|
 | Union-Find / connected components | Deterministic output. Chaining risk reported (cluster diameter, weakest edge) |
-| Must-link / cannot-link | Never merges A–C through B when cannot-link(A, C). Conflicts reported |
+| Must-link / cannot-link | Never merges A–C through B when cannot-link(A, C). Conflicts reported. Constraints contradicted by the transitive closure of must-link are rejected before resolution |
 | Single / complete / average linkage, hierarchical | Distance definition and stopping criterion explicit. Dendrogram optional |
-| Hungarian / maximum-weight matching | Unmatched allowed. Forbidden edges. Deterministic ties. Explicit objective |
+| Hungarian / maximum-weight matching | Unmatched allowed. Forbidden edges. Deterministic ties. Explicit objective. Must-link pairs are pre-assigned and keep one-to-one cardinality; incompatible must-links are rejected |
 | Resolver | ACCEPT/REJECT/REVIEW/INSUFFICIENT_EVIDENCE. Explicit cardinality. Organization vs location vs association distinguished. Shared-address false-merge regression cases |
 
 ## 0.6 - advanced

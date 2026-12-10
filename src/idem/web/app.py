@@ -6,7 +6,7 @@ from pathlib import Path
 
 from nicegui import ui
 
-from idem.web import theme
+from idem.web import REMOTE_REFUSED, RemoteBindRefused, is_loopback, theme
 from idem.web.components import shell
 from idem.web.pages import (
     address,
@@ -79,7 +79,12 @@ class _DrawerProxy:
         self._holder["drawer"].toggle()
 
 
-def run_app(host: str = "127.0.0.1", port: int = 8080, *, show: bool = False) -> None:
+def run_app(
+    host: str = "127.0.0.1", port: int = 8080, *, show: bool = False, allow_remote: bool = False
+) -> None:
+    """Start the server. Non-loopback hosts need ``allow_remote=True`` (no authentication)."""
+    if not is_loopback(host) and not allow_remote:
+        raise RemoteBindRefused(REMOTE_REFUSED)
     ui.run(
         root,
         host=host,

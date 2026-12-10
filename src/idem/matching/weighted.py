@@ -9,11 +9,18 @@ similarity algorithm and D (the *effective denominator*) depends on the missing 
 * ``abstain``     - any missing field -> INSUFFICIENT_EVIDENCE.
 
 The score is a weighted similarity, **not** a match weight or calibrated probability.
+
+``Matcher.fingerprint`` identifies the exact configuration (model version, fields, algorithm
+ids and versions, parameters, weights, preprocessing, missing policy, min_weight_fraction).
+Every :class:`PairScore` carries it, so a decision policy can be bound to a configuration that
+was reviewed against labelled data (:mod:`idem.matching.review`).
 """
 
 from __future__ import annotations
 
 import dataclasses
+import hashlib
+import json
 import math
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
@@ -87,6 +94,7 @@ class PairScore:
     score_type: str = "weighted_similarity"
     model_version: str = MODEL_VERSION
     rules: tuple[str, ...] = ()
+    config_fingerprint: str | None = None
 
     def sort_key(self) -> tuple[float, RecordKey, RecordKey]:
         return (-(self.score if self.score is not None else -1.0), self.left, self.right)
@@ -108,6 +116,7 @@ class Matcher:
         if not 0.0 <= min_weight_fraction <= 1.0:
             raise ConfigurationError("min_weight_fraction must be in [0, 1]")
         registry = registry or REGISTRY
+        self._registry = registry
         self._configured: list[tuple[FieldComparison, ConfiguredAlgorithm]] = []
         for comparison in comparisons:
             try:
@@ -125,6 +134,46 @@ class Matcher:
         self.missing_policy = missing_policy
         self.min_weight_fraction = min_weight_fraction
         self.total_weight = float(sum(c.weight for c in comparisons))
+        self.fingerprint = self._fingerprint()
+
+    def _fingerprint(self) -> str:
+        """``wsim1-`` + 16 hex chars of SHA-256 over the canonical JSON configuration."""
+        config = {
+            "model_version": MODEL_VERSION,
+            "missing_policy": self.missing_policy,
+            "min_weight_fraction": self.min_weight_fraction,
+            "comparisons": [
+                {
+                    "field": c.field,
+                    "right_field": c.right_field,
+                    "algorithm": a.spec.id,
+                    "algorithm_version": a.spec.version,
+                    "params": {k: repr(v) for k, v in sorted(dict(a.params).items())},
+                    "weight": float(c.weight),
+                    "preprocess": c.preprocess,
+                }
+                for c, a in self._configured
+            ],
+        }
+        blob = json.dumps(config, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return "wsim1-" + hashlib.sha256(blob).hexdigest()[:16]
+
+    def with_missing_policy(self, missing_policy: MissingPolicy) -> Matcher:
+        return Matcher(
+            self.comparisons,
+            missing_policy=missing_policy,
+            min_weight_fraction=self.min_weight_fraction,
+            registry=self._registry,
+        )
+
+    def without_field(self, field: str) -> Matcher:
+        kept = [c for c in self.comparisons if c.field != field]
+        return Matcher(
+            kept,
+            missing_policy=self.missing_policy,
+            min_weight_fraction=self.min_weight_fraction,
+            registry=self._registry,
+        )
 
     def compare_pair(
         self, left: Record, right: Record, *, rules: tuple[str, ...] = ()
@@ -186,6 +235,7 @@ class Matcher:
                 tuple(contributions),
                 denominator,
                 rules=rules,
+                config_fingerprint=self.fingerprint,
             )
         return PairScore(
             left.key,
@@ -195,6 +245,7 @@ class Matcher:
             tuple(contributions),
             denominator,
             rules=rules,
+            config_fingerprint=self.fingerprint,
         )
 
     def score(

@@ -1,21 +1,17 @@
-"""``python -m idem.web [--host 127.0.0.1] [--port 8080] [--open]``."""
+"""``python -m idem.web [--host 127.0.0.1] [--port 8080] [--open] [--allow-unauthenticated-remote]``.
+
+Loopback-only is enforced: a non-loopback ``--host`` exits with status 2 unless
+``--allow-unauthenticated-remote`` is passed as well.
+"""
 
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import sys
 
-from idem.web import WEB_EXTRA_HINT
+from idem.web import REMOTE_OPT_IN_FLAG, REMOTE_REFUSED, WEB_EXTRA_HINT, is_loopback
 
-
-def is_loopback(host: str) -> bool:
-    if host == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+__all__ = ["is_loopback", "main"]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -25,19 +21,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--open", action="store_true", help="open a browser tab on start")
+    parser.add_argument(
+        REMOTE_OPT_IN_FLAG,
+        dest="allow_remote",
+        action="store_true",
+        help="deliberately allow a non-loopback --host (the app has NO authentication)",
+    )
     args = parser.parse_args(argv)
+    remote = not is_loopback(args.host)
+    if remote and not args.allow_remote:
+        print(f"ERROR: {REMOTE_REFUSED}", file=sys.stderr)
+        return 2
     try:
         from idem.web.app import run_app
     except ImportError:
         print(WEB_EXTRA_HINT, file=sys.stderr)
         return 2
-    if not is_loopback(args.host):
+    if remote:
         print(
-            f"WARNING: binding to non-loopback address {args.host}; IDEM Lab has no authentication. "
-            "Only do this on a trusted network.",
+            f"WARNING: binding to non-loopback address {args.host} ({REMOTE_OPT_IN_FLAG}); "
+            "IDEM Lab has no authentication. Anyone who can reach this port can use it.",
             file=sys.stderr,
         )
-    run_app(args.host, args.port, show=args.open)
+    run_app(args.host, args.port, show=args.open, allow_remote=args.allow_remote)
     return 0
 
 

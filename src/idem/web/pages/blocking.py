@@ -83,6 +83,18 @@ def page(session: Session) -> None:
                         "—" if r["recall"] is None else f"{r['recall']:.2%}",
                         f"of {r['true_pairs']} labelled true pairs",
                     ),
+                    (
+                        "Missed matches",
+                        f"{r['evaluation'].missed}",
+                        "labelled pairs never proposed: unrecoverable downstream",
+                    ),
+                    (
+                        "Pair quality",
+                        "—"
+                        if r["evaluation"].pair_quality is None
+                        else f"{r['evaluation'].pair_quality:.2%}",
+                        "true pairs found / candidates",
+                    ),
                 ]
             )
             for sk in s.skipped_blocks:
@@ -158,12 +170,29 @@ def page(session: Session) -> None:
                     ("pairs", "Pairs generated"),
                     ("unique", "Unique pairs"),
                     ("exclusive", "Exclusive"),
+                    ("true_found", "Recall (this rule)"),
+                    ("true_only", "True pairs only this rule"),
                     ("no_key", "Records w/o key"),
                     ("largest", "Largest block"),
                 ],
                 mark="rule-table",
                 pagination=None,
             )
+            section(f"Missed labelled matches ({len(r['missed_rows'])})")
+            if r["missed_rows"]:
+                table(
+                    r["missed_rows"],
+                    [
+                        ("left", "Left"),
+                        ("left_name", "Left name"),
+                        ("right", "Right"),
+                        ("right_name", "Right name"),
+                        ("why", "Why each rule missed it"),
+                    ],
+                    mark="missed-table",
+                )
+            else:
+                notice("Every labelled true pair was proposed by at least one rule.", "info")
             section("Candidates")
             if r["truncated"]:
                 notice(

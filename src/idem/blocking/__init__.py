@@ -1,6 +1,7 @@
 """Blocking and candidate generation (0.3)."""
 
 from idem.blocking.generator import (
+    BlockingEvaluation,
     CandidateGenerator,
     CandidateLimitError,
     CandidateSet,
@@ -9,6 +10,8 @@ from idem.blocking.generator import (
     RuleStats,
     SkippedBlock,
     blocking_recall,
+    diagnose_miss,
+    evaluate_blocking,
 )
 from idem.blocking.rules import (
     BlockingRule,
@@ -21,6 +24,7 @@ from idem.blocking.rules import (
 )
 
 __all__ = [
+    "BlockingEvaluation",
     "BlockingRule",
     "CandidateGenerator",
     "CandidateLimitError",
@@ -36,4 +40,6 @@ __all__ = [
     "SkippedBlock",
     "SortedNeighborhood",
     "blocking_recall",
+    "diagnose_miss",
+    "evaluate_blocking",
 ]

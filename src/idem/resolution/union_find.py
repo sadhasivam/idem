@@ -1,7 +1,9 @@
 """Deterministic disjoint-set (union-find) with path compression.
 
 The root of every set is its smallest element, so output does not depend on
-union order.
+union order. By default ``find`` adds unknown items as singletons; with ``strict=True``
+the universe is fixed at construction and unknown items raise ``KeyError`` (the message
+does not include the item).
 """
 
 from __future__ import annotations
@@ -19,16 +21,28 @@ T = TypeVar("T", bound=_Orderable)
 
 
 class UnionFind(Generic[T]):
-    def __init__(self, items: Iterable[T] = ()) -> None:
+    def __init__(self, items: Iterable[T] = (), *, strict: bool = False) -> None:
         self._parent: dict[T, T] = {}
         for item in items:
-            self.add(item)
+            self._parent.setdefault(item, item)
+        self._strict = strict
+
+    def __len__(self) -> int:
+        return len(self._parent)
+
+    def __contains__(self, item: object) -> bool:
+        return item in self._parent
 
     def add(self, item: T) -> None:
+        if self._strict and item not in self._parent:
+            raise KeyError("strict UnionFind: cannot add items after construction")
         self._parent.setdefault(item, item)
 
     def find(self, item: T) -> T:
-        self.add(item)
+        if item not in self._parent:
+            if self._strict:
+                raise KeyError("strict UnionFind: item is not in the universe")
+            self._parent[item] = item
         root = item
         while self._parent[root] != root:
             root = self._parent[root]

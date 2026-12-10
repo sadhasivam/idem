@@ -85,6 +85,8 @@ def parse_po_box(tokens: tuple[str, ...]) -> str | None:
 
 def special_format(tokens: tuple[str, ...]) -> str | None:
     """Return the rule id of an unsupported special format, if recognized."""
+    if not tokens:
+        return None
     joined = " ".join(tokens)
     first = tokens[0].rstrip(":")
     if first in ("C/O", "ATTN", "ATTENTION") or joined.startswith("CARE OF "):
@@ -179,7 +181,7 @@ def parse_thoroughfare(tokens: tuple[str, ...], rules: UsRules) -> Thoroughfare 
 
 
 def parse_street(tokens: tuple[str, ...], rules: UsRules) -> Street | None:
-    if not HOUSE_NUMBER.fullmatch(tokens[0]):
+    if not tokens or not HOUSE_NUMBER.fullmatch(tokens[0]):
         return None
     premise = tokens[0]
     rest = tokens[1:]

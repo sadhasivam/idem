@@ -13,7 +13,10 @@
 * Presentation adapters are pure Python and tested against direct SDK calls. Pages contain no
   algorithmic logic. The only exception is visual diff highlighting (difflib opcodes), which
   never produces scores.
-* Loopback by default; a non-loopback host prints a warning. No authentication is provided.
+* Loopback-only is enforced. A non-loopback host is refused (CLI exit 2, `run_app` raises
+  `RemoteBindRefused`) unless the caller opts in with `--allow-unauthenticated-remote` /
+  `allow_remote=True`. No authentication is provided. (Amended 2026-12-10: previously a warning
+  only.)
 
 ## Consequences
 * Installing the base wheel stays dependency-free. The web extra pulls a large transitive set

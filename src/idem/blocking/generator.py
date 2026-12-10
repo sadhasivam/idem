@@ -7,7 +7,15 @@
 * Oversized blocks (more than ``max_block_size`` records) are either an error
   (``oversized="error"``, default) or skipped **and reported** in ``stats.skipped_blocks``
   (``oversized="skip"``). Candidates are never dropped silently.
-* ``max_candidates`` bounds memory; exceeding it raises :class:`CandidateLimitError`.
+* Blocking quality: :func:`evaluate_blocking` reports candidate recall, pair quality, per-rule
+  recall and every missed labelled pair with a per-rule reason (``reduction_ratio`` alone hides
+  missed matches).
+* ``max_candidates`` bounds memory. It is enforced **while pairs are generated**: every rule
+  streams pairs straight into the single candidate table, and a new pair that would exceed the
+  limit raises :class:`CandidateLimitError` before it is stored. No per-rule intermediate pair
+  set is built, so the candidate table never holds more than ``max_candidates`` pairs. Rule
+  membership is kept as a bitmask per pair. Other working memory is bounded by the input size
+  (block index, sort entries).
 """
 
 from __future__ import annotations
@@ -134,31 +142,51 @@ class CandidateGenerator:
                 raise InputValueError(
                     "left and right datasets share record keys; use distinct sources"
                 )
-        found: dict[tuple[RecordKey, RecordKey], set[str]] = defaultdict(set)
+        # pair -> bitmask of rule indices that proposed it (bit i = self.rules[i]).
+        found: dict[tuple[RecordKey, RecordKey], int] = {}
+        limit = self.max_candidates
         skipped: list[SkippedBlock] = []
         rule_stats = []
-        for rule in self.rules:
+        for index, rule in enumerate(self.rules):
             stats = RuleStats(rule.rule_id)
-            rule_pairs: set[tuple[RecordKey, RecordKey]] = set()
+            bit = 1 << index
+
+            def add(
+                pair: tuple[RecordKey, RecordKey], bit: int = bit, rule_id: str = rule.rule_id
+            ) -> None:
+                mask = found.get(pair)
+                if mask is None:
+                    if len(found) >= limit:
+                        raise CandidateLimitError(
+                            f"more than {limit} candidates (limit reached while generating "
+                            f"rule {rule_id})"
+                        )
+                    found[pair] = bit
+                elif not mask & bit:
+                    found[pair] = mask | bit
+
             if isinstance(rule, SortedNeighborhood):
-                self._sorted_neighborhood(rule, left_list, right_list, mode, stats, rule_pairs)
+                self._sorted_neighborhood(rule, left_list, right_list, mode, stats, add)
             else:
-                self._keyed(rule, left_list, right_list, mode, stats, rule_pairs, skipped)
-            for pair in rule_pairs:
-                found[pair].add(rule.rule_id)
-                if len(found) > self.max_candidates:
-                    raise CandidateLimitError(f"more than {self.max_candidates} candidates")
-            stats.unique_pairs = len(rule_pairs)
+                self._keyed(rule, left_list, right_list, mode, stats, add, skipped)
             rule_stats.append(stats)
-        for ids in found.values():
-            if len(ids) == 1:
-                only = next(iter(ids))
-                next(s for s in rule_stats if s.rule_id == only).exclusive_pairs += 1
-        order = {r.rule_id: i for i, r in enumerate(self.rules)}
-        pairs = [
-            CandidatePair(a, b, tuple(sorted(ids, key=order.__getitem__)))
-            for (a, b), ids in sorted(found.items())
-        ]
+        for mask in found.values():
+            for i, stats in enumerate(rule_stats):
+                if mask >> i & 1:
+                    stats.unique_pairs += 1
+                    if mask == 1 << i:
+                        stats.exclusive_pairs += 1
+        ids_for: dict[int, tuple[str, ...]] = {}
+        pairs = []
+        for a, b in sorted(found):
+            mask = found[(a, b)]
+            ids = ids_for.get(mask)
+            if ids is None:
+                ids = ids_for[mask] = tuple(
+                    r.rule_id for i, r in enumerate(self.rules) if mask >> i & 1
+                )
+            pairs.append(CandidatePair(a, b, ids))
+        found.clear()
         n, m = len(left_list), len(right_list)
         total = n * m if mode == "link" else n * (n - 1) // 2
         return CandidateSet(
@@ -167,7 +195,7 @@ class CandidateGenerator:
 
     # -- internals -----------------------------------------------------------
 
-    def _keyed(self, rule, left, right, mode, stats, out, skipped) -> None:  # type: ignore[no-untyped-def]
+    def _keyed(self, rule, left, right, mode, stats, add, skipped) -> None:  # type: ignore[no-untyped-def]
         def index(records: Iterable[Record]) -> dict[str, list[RecordKey]]:
             table: dict[str, list[RecordKey]] = defaultdict(list)
             for record in records:
@@ -200,11 +228,14 @@ class CandidateGenerator:
             stats.largest_block = max(stats.largest_block, size)
             stats.pairs_generated += potential
             if mode == "link":
-                out.update((a, b) for a in lk for b in rk)
+                for a in lk:
+                    for b in rk:
+                        add((a, b))
             else:
-                out.update((min(a, b), max(a, b)) for a, b in combinations(lk, 2))
+                for a, b in combinations(lk, 2):
+                    add((a, b) if a < b else (b, a))
 
-    def _sorted_neighborhood(self, rule, left, right, mode, stats, out) -> None:  # type: ignore[no-untyped-def]
+    def _sorted_neighborhood(self, rule, left, right, mode, stats, add) -> None:  # type: ignore[no-untyped-def]
         entries = []
         for side, records in (("L", left), ("R", right)):
             for record in records:
@@ -223,7 +254,7 @@ class CandidateGenerator:
                 else:
                     pair = (min(key_a, key_b), max(key_a, key_b))
                 stats.pairs_generated += 1
-                out.add(pair)
+                add(pair)
         stats.blocks = max(0, len(entries) - 1)
 
 
@@ -235,19 +266,128 @@ def _unique(records: Sequence[Record] | None) -> list[Record]:
     return out
 
 
+Pair = tuple[RecordKey, RecordKey]
+
+
+@dataclass(frozen=True, slots=True)
+class BlockingEvaluation:
+    """Blocking quality against labelled true pairs (candidate recall, not scoring recall).
+
+    * ``recall`` (pair completeness) = labelled true pairs present among candidates / labelled.
+    * ``pair_quality`` = true pairs found / candidates.
+    * ``missed_pairs`` lists every labelled pair blocking did not propose; such a pair can never
+      be matched downstream. ``missed_reasons`` (when rules and records are supplied) explains,
+      per rule, why it was not proposed.
+    * ``reduction_ratio`` alone says nothing about missed matches; always read it with recall.
+    """
+
+    labelled_pairs: int
+    found: int
+    candidates: int
+    recall: float | None
+    pair_quality: float | None
+    reduction_ratio: float | None
+    rule_recall: dict[str, float | None]
+    rule_exclusive_true: dict[str, int]
+    skipped_blocks: int
+    missed_pairs: tuple[Pair, ...] = field(repr=False)
+    missed_reasons: dict[Pair, dict[str, str]] = field(repr=False, default_factory=dict)
+
+    @property
+    def missed(self) -> int:
+        return len(self.missed_pairs)
+
+
+def diagnose_miss(
+    rule: BlockingRule, a: Record, b: Record, skipped: Sequence[SkippedBlock] = ()
+) -> str:
+    """Why ``rule`` did not propose the pair (a, b). Returns a short reason, never field values."""
+    if isinstance(rule, SortedNeighborhood):
+        ka, kb = rule.sort_key(a), rule.sort_key(b)
+        if ka is None or kb is None:
+            return _missing_side(ka is None, kb is None)
+        return "outside the sort window"
+    keys_a, keys_b = rule.keys(a), rule.keys(b)
+    if not keys_a or not keys_b:
+        return _missing_side(not keys_a, not keys_b)
+    shared = keys_a & keys_b
+    if not shared:
+        return "different block keys"
+    skipped_keys = {sk.key for sk in skipped if sk.rule_id == rule.rule_id}
+    if shared <= skipped_keys:
+        return "shared block skipped as oversized"
+    return "proposed"
+
+
+def _missing_side(left: bool, right: bool) -> str:
+    side = "both" if left and right else ("left" if left else "right")
+    return f"missing key ({side})"
+
+
+def evaluate_blocking(
+    candidates: CandidateSet | Iterable[CandidatePair],
+    true_pairs: Iterable[Pair],
+    *,
+    dedupe: bool = False,
+    rules: Sequence[BlockingRule] = (),
+    records: Iterable[Record] = (),
+) -> BlockingEvaluation:
+    """Measure candidate recall and missed matches against labelled pairs."""
+
+    def canon(a: RecordKey, b: RecordKey) -> Pair:
+        return (min(a, b), max(a, b)) if dedupe else (a, b)
+
+    truth = sorted({canon(a, b) for a, b in true_pairs})
+    proposed: dict[Pair, tuple[str, ...]] = {canon(p.left, p.right): p.rules for p in candidates}
+    found = [t for t in truth if t in proposed]
+    missed = tuple(t for t in truth if t not in proposed)
+    stats = candidates.stats if isinstance(candidates, CandidateSet) else None
+    rule_ids = (
+        [r.rule_id for r in stats.rules]
+        if stats is not None
+        else sorted({r for ids in proposed.values() for r in ids})
+    )
+    per_rule = {rid: 0 for rid in rule_ids}
+    exclusive = {rid: 0 for rid in rule_ids}
+    for t in found:
+        ids = proposed[t]
+        for rid in ids:
+            per_rule[rid] = per_rule.get(rid, 0) + 1
+        if len(ids) == 1:
+            exclusive[ids[0]] = exclusive.get(ids[0], 0) + 1
+    n = len(truth)
+    reasons: dict[Pair, dict[str, str]] = {}
+    if rules and missed:
+        by_key = {r.key: r for r in records}
+        skipped = stats.skipped_blocks if stats is not None else []
+        for a, b in missed:
+            if a in by_key and b in by_key:
+                reasons[(a, b)] = {
+                    r.rule_id: diagnose_miss(r, by_key[a], by_key[b], skipped) for r in rules
+                }
+    return BlockingEvaluation(
+        labelled_pairs=n,
+        found=len(found),
+        candidates=len(proposed),
+        recall=len(found) / n if n else None,
+        pair_quality=len(found) / len(proposed) if proposed else None,
+        reduction_ratio=stats.reduction_ratio if stats is not None else None,
+        rule_recall={rid: (c / n if n else None) for rid, c in per_rule.items()},
+        rule_exclusive_true=exclusive,
+        skipped_blocks=len(stats.skipped_blocks) if stats is not None else 0,
+        missed_pairs=missed,
+        missed_reasons=reasons,
+    )
+
+
 def blocking_recall(
     candidates: CandidateSet | Iterable[CandidatePair],
     true_pairs: Iterable[tuple[RecordKey, RecordKey]],
     *,
     dedupe: bool = False,
 ) -> float | None:
-    """Share of labelled true pairs present among candidates; ``None`` if no labels."""
+    """Share of labelled true pairs present among candidates; ``None`` if no labels.
 
-    def canon(a: RecordKey, b: RecordKey) -> tuple[RecordKey, RecordKey]:
-        return (min(a, b), max(a, b)) if dedupe else (a, b)
-
-    truth = {canon(a, b) for a, b in true_pairs}
-    if not truth:
-        return None
-    found = {canon(p.left, p.right) for p in candidates}
-    return len(truth & found) / len(truth)
+    See :func:`evaluate_blocking` for missed matches and per-rule recall.
+    """
+    return evaluate_blocking(candidates, true_pairs, dedupe=dedupe).recall

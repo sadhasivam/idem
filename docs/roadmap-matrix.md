@@ -89,7 +89,7 @@ Per-algorithm specifications for registered algorithms: `docs/algorithms.md` (ge
 | Resolution | Complete linkage | 0.5 | py | Done (early) | Agglomerative; missing pair = 0 |
 | Resolution | Average linkage | 0.5 | py | Done (early) | Agglomerative; missing pair = 0 |
 | Resolution | Hierarchical clustering | 0.5 | py | Planned | Dendrogram output not implemented |
-| Resolution | Hungarian assignment | 0.5 | py | Done (early) | Forbidden edges, unmatched allowed |
+| Resolution | Hungarian assignment | 0.5 | py | Done (early) | Forbidden edges, unmatched allowed, must-link pre-assignment; sparse component-wise, `max_assignment_size` per component (default 400) |
 | Resolution | Maximum weight matching | 0.5 | py | Planned | General graphs (blossom); bipartite case covered by Hungarian |
 | Resolution | DBSCAN | 0.6 | py | Planned |  |
 
