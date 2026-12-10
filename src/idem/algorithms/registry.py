@@ -110,14 +110,30 @@ class AlgorithmSpec:
 class ConfiguredAlgorithm:
     """A registry entry bound to validated parameters. Callable."""
 
-    __slots__ = ("params", "spec")
+    __slots__ = ("_params", "_spec")
+    _params: Mapping[str, Any]
+    _spec: AlgorithmSpec
 
     def __init__(self, spec: AlgorithmSpec, params: Mapping[str, Any]) -> None:
-        self.spec = spec
-        self.params: Mapping[str, Any] = MappingProxyType(dict(params))
+        object.__setattr__(self, "_spec", spec)
+        object.__setattr__(self, "_params", MappingProxyType(dict(params)))
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("ConfiguredAlgorithm is immutable; create a new one")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("ConfiguredAlgorithm is immutable; create a new one")
+
+    @property
+    def spec(self) -> AlgorithmSpec:
+        return self._spec
+
+    @property
+    def params(self) -> Mapping[str, Any]:
+        return self._params
 
     def __call__(self, *args: Any) -> Any:
-        return self.spec.function(*args, **self.params)
+        return self._spec.function(*args, **self._params)
 
     def __repr__(self) -> str:
         return f"ConfiguredAlgorithm({self.spec.id!r}, params={dict(self.params)!r})"

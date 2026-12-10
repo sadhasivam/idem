@@ -107,3 +107,72 @@ def test_decision_policy_bound_to_reviewed_fingerprint() -> None:
         policy.decide_pair(drifted)
     # Unbound policies keep plain behaviour.
     assert DecisionPolicy(0.9).decide_pair(drifted) is DecisionPolicy(0.9).decide(drifted.score)
+
+
+def test_matcher_configuration_is_immutable() -> None:
+    m = matcher()
+    original = m.fingerprint
+    for name, value in (
+        ("missing_policy", "penalize"),
+        ("min_weight_fraction", 0.1),
+        ("comparisons", ()),
+        ("fingerprint", "wsim1-forged"),
+        ("total_weight", 9.0),
+        ("_missing_policy", "penalize"),
+        ("anything_new", 1),
+    ):
+        with pytest.raises(AttributeError):
+            setattr(m, name, value)
+    with pytest.raises(AttributeError):
+        del m.missing_policy
+    assert m.fingerprint == original and m.missing_policy == "renormalize"
+    with pytest.raises(TypeError):
+        m.comparisons[0].params["x"] = 1  # type: ignore[index]
+    with pytest.raises(AttributeError):
+        m.comparisons[0].weight = 0.9  # type: ignore[misc]
+    # Variants are new instances with their own fingerprint.
+    variant = m.with_missing_policy("penalize")
+    assert variant is not m and variant.fingerprint != original
+    assert m.without_field("phone").fingerprint != original
+    assert "Acme" not in repr(m) and original in repr(m)
+
+
+def test_configured_algorithm_is_immutable() -> None:
+    from idem import algorithms
+
+    jw = algorithms.create("jaro_winkler", prefix_weight=0.1)
+    with pytest.raises(AttributeError):
+        jw.params = {"prefix_weight": 0.25}  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        jw.spec = algorithms.describe("exact")  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        jw.params["prefix_weight"] = 0.25  # type: ignore[index]
+    assert jw("MARTHA", "MARHTA") == algorithms.create("jaro_winkler")("MARTHA", "MARHTA")
+
+
+def test_iter_scores_streams_and_filters() -> None:
+    import types
+
+    cs = CandidateGenerator([ExactBlock("zip")]).generate(LEFT, RIGHT)
+    m = matcher()
+    stream = m.iter_scores(cs, RECORDS)
+    assert isinstance(stream, types.GeneratorType)
+    assert sorted(m.iter_scores(cs, RECORDS), key=lambda s: s.sort_key()) == m.score(cs, RECORDS)
+    assert [(s.left, s.right) for s in m.iter_scores(cs, RECORDS)] == [
+        (p.left, p.right) for p in cs
+    ]  # candidate order
+    kept = list(m.iter_scores(cs, RECORDS, min_score=0.8))
+    assert kept and all(s.score is not None and s.score >= 0.8 for s in kept)
+
+    class Counting(dict):  # type: ignore[type-arg]
+        reads = 0
+
+        def __getitem__(self, key: object) -> object:
+            Counting.reads += 1
+            return super().__getitem__(key)
+
+    counting = Counting(RECORDS)
+    next(m.iter_scores(cs, counting))  # type: ignore[arg-type]
+    assert Counting.reads == 2  # one pair scored, not the whole candidate set
+    with pytest.raises(ConfigurationError):
+        list(m.iter_scores(cs, RECORDS, min_score=1.5))

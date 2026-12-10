@@ -23,7 +23,7 @@ import hashlib
 import json
 import math
 import unicodedata
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Literal
@@ -101,6 +101,27 @@ class PairScore:
 
 
 class Matcher:
+    """Weighted-similarity matcher. Immutable: the configuration cannot change after
+    construction, so ``fingerprint`` always describes the behaviour. Derive variants with
+    :meth:`with_missing_policy` / :meth:`without_field` (new instance, new fingerprint)."""
+
+    __slots__ = (
+        "_comparisons",
+        "_configured",
+        "_fingerprint",
+        "_min_weight_fraction",
+        "_missing_policy",
+        "_registry",
+        "_total_weight",
+    )
+    _comparisons: tuple[FieldComparison, ...]
+    _configured: tuple[tuple[FieldComparison, ConfiguredAlgorithm], ...]
+    _fingerprint: str
+    _min_weight_fraction: float
+    _missing_policy: MissingPolicy
+    _registry: AlgorithmRegistry
+    _total_weight: float
+
     def __init__(
         self,
         comparisons: Sequence[FieldComparison],
@@ -116,8 +137,7 @@ class Matcher:
         if not 0.0 <= min_weight_fraction <= 1.0:
             raise ConfigurationError("min_weight_fraction must be in [0, 1]")
         registry = registry or REGISTRY
-        self._registry = registry
-        self._configured: list[tuple[FieldComparison, ConfiguredAlgorithm]] = []
+        configured: list[tuple[FieldComparison, ConfiguredAlgorithm]] = []
         for comparison in comparisons:
             try:
                 algorithm = registry.create(comparison.algorithm, **dict(comparison.params))
@@ -129,14 +149,46 @@ class Matcher:
                     "distances and encoders "
                     "cannot be weighted directly"
                 )
-            self._configured.append((comparison, algorithm))
-        self.comparisons = tuple(comparisons)
-        self.missing_policy = missing_policy
-        self.min_weight_fraction = min_weight_fraction
-        self.total_weight = float(sum(c.weight for c in comparisons))
-        self.fingerprint = self._fingerprint()
+            configured.append((comparison, algorithm))
+        init = object.__setattr__
+        init(self, "_registry", registry)
+        init(self, "_configured", tuple(configured))
+        init(self, "_comparisons", tuple(comparisons))
+        init(self, "_missing_policy", missing_policy)
+        init(self, "_min_weight_fraction", float(min_weight_fraction))
+        init(self, "_total_weight", float(sum(c.weight for c in comparisons)))
+        init(self, "_fingerprint", self._compute_fingerprint())
 
-    def _fingerprint(self) -> str:
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("Matcher configuration is immutable; build a new Matcher")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("Matcher configuration is immutable; build a new Matcher")
+
+    @property
+    def comparisons(self) -> tuple[FieldComparison, ...]:
+        return self._comparisons
+
+    @property
+    def missing_policy(self) -> MissingPolicy:
+        return self._missing_policy
+
+    @property
+    def min_weight_fraction(self) -> float:
+        return self._min_weight_fraction
+
+    @property
+    def total_weight(self) -> float:
+        return self._total_weight
+
+    @property
+    def fingerprint(self) -> str:
+        return self._fingerprint
+
+    def __repr__(self) -> str:
+        return f"Matcher(fingerprint={self._fingerprint!r}, fields={len(self._comparisons)})"
+
+    def _compute_fingerprint(self) -> str:
         """``wsim1-`` + 16 hex chars of SHA-256 over the canonical JSON configuration."""
         config = {
             "model_version": MODEL_VERSION,
@@ -248,11 +300,21 @@ class Matcher:
             config_fingerprint=self.fingerprint,
         )
 
-    def score(
-        self, candidates: Iterable[CandidatePair], records: Mapping[RecordKey, Record]
-    ) -> list[PairScore]:
-        """Score candidate pairs; output sorted by score desc, then left key, then right key."""
-        out = []
+    def iter_scores(
+        self,
+        candidates: Iterable[CandidatePair],
+        records: Mapping[RecordKey, Record],
+        *,
+        min_score: float | None = None,
+    ) -> Iterator[PairScore]:
+        """Score candidates lazily, in candidate order (streaming; nothing is retained).
+
+        With ``min_score``, only SCORED pairs with ``score >= min_score`` are yielded (for example
+        resolution edges). Memory is then bounded by what the caller keeps, not by the
+        candidate count.
+        """
+        if min_score is not None and not 0.0 <= min_score <= 1.0:
+            raise ConfigurationError("min_score must be in [0, 1]")
         for pair in candidates:
             try:
                 left, right = records[pair.left], records[pair.right]
@@ -260,7 +322,19 @@ class Matcher:
                 raise InputValueError(
                     f"candidate refers to unknown record {exc.args[0]!s}"
                 ) from None
-            out.append(self.compare_pair(left, right, rules=pair.rules))
+            result = self.compare_pair(left, right, rules=pair.rules)
+            if min_score is None or (result.score is not None and result.score >= min_score):
+                yield result
+
+    def score(
+        self, candidates: Iterable[CandidatePair], records: Mapping[RecordKey, Record]
+    ) -> list[PairScore]:
+        """Score candidate pairs; output sorted by score desc, then left key, then right key.
+
+        Materializes every :class:`PairScore` (with per-field contributions). For large candidate
+        sets prefer :meth:`iter_scores`.
+        """
+        out = list(self.iter_scores(candidates, records))
         out.sort(key=PairScore.sort_key)
         return out
 

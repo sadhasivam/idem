@@ -433,6 +433,18 @@ def run_resolution(
     resolution = Resolver(policy).resolve(nodes, edges)
     return {
         "resolution": resolution,
+        "conflict_rows": [
+            {
+                "id": str(i),
+                "cluster": c.cluster_id,
+                "constraint": f"cannot_link[{c.cannot_link_index}]",
+                "a": c.a.record_id,
+                "a_name": records[c.a].get("name") or "" if c.a in records else "",
+                "b": c.b.record_id,
+                "b_name": records[c.b].get("name") or "" if c.b in records else "",
+            }
+            for i, c in enumerate(resolution.conflict_pairs)
+        ],
         "graph": graph(resolution, records, review),
         "clusters": cluster_rows(resolution, records),
     }

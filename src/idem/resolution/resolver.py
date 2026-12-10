@@ -28,6 +28,11 @@ Methods other than the linkage methods reject edges below ``threshold`` before c
 Constraints are checked when the policy is built: a cannot-link pair whose records are joined
 by the transitive closure of must-link (e.g. must-link A-B, B-C with cannot-link A-C) raises
 ``ConfigurationError``, so must-link merging can never place a forbidden pair together.
+Conflicts are reported twice: ``Resolution.conflicts`` holds identifier-free messages (they
+name ``cannot_link[i]``), ``Resolution.conflict_pairs`` holds structured
+:class:`ConstraintConflict` evidence with the record keys (omitted from ``repr``). Cluster
+summaries index accepted edges by cluster root once; missing direct pairs = n(n-1)/2 - e.
+
 Must-link pairs are merged first; their endpoints are added to the node set and count
 toward ``max_nodes``. Cannot-link pairs only forbid merges: a pair naming a record outside
 the node universe (nodes, edge endpoints and must-link endpoints) cannot apply and is
@@ -41,14 +46,14 @@ crosswalks.
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
-from itertools import combinations
 from typing import Literal
 
 from idem.contracts.linkage import RecordKey
-from idem.errors import ConfigurationError
+from idem.errors import ConfigurationError, InputTypeError, InputValueError
 from idem.resolution.assignment import assign
 from idem.resolution.union_find import UnionFind
 
@@ -66,9 +71,23 @@ METHODS: tuple[Method, ...] = (
 
 @dataclass(frozen=True, slots=True, order=True)
 class Edge:
+    """A scored pair. ``score`` must be a finite number in [0, 1] (validated on construction).
+
+    NaN would otherwise slip past threshold comparisons (every comparison with NaN is false).
+    """
+
     a: RecordKey
     b: RecordKey
     score: float
+
+    def __post_init__(self) -> None:
+        score = self.score
+        if isinstance(score, bool) or not isinstance(score, (int, float)):
+            raise InputTypeError(f"edge score must be a number, got {type(score).__name__}")
+        if not math.isfinite(score):
+            raise InputValueError("edge score must be finite")
+        if not 0.0 <= score <= 1.0:
+            raise InputValueError("edge score must be in [0, 1]")
 
     @staticmethod
     def of(a: RecordKey, b: RecordKey, score: float) -> Edge:
@@ -137,6 +156,19 @@ class Cluster:
 
 
 @dataclass(frozen=True, slots=True)
+class ConstraintConflict:
+    """Structured evidence: ``cannot_link[cannot_link_index]`` ended up inside cluster
+    ``cluster_id`` (only ``connected_components`` can do this). Record keys are kept for
+    callers and IDEM Lab but omitted from ``repr`` so logging the object does not disclose them.
+    """
+
+    cluster_id: int
+    cannot_link_index: int
+    a: RecordKey = field(repr=False)
+    b: RecordKey = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
 class RejectedEdge:
     edge: Edge
     reason: str
@@ -150,6 +182,8 @@ class Resolution:
     rejected: list[RejectedEdge]
     conflicts: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    conflict_pairs: list[ConstraintConflict] = field(default_factory=list)
+    """Structured conflict evidence; ``conflicts`` holds identifier-free messages."""
 
     @property
     def singletons(self) -> list[RecordKey]:
@@ -241,21 +275,37 @@ class Resolver:
             accepted, extra = self._one_to_one(candidates, node_list, forced, merge)
             rejected.extend(extra)
 
-        accepted_set = {frozenset((e.a, e.b)) for e in accepted}
+        # Index accepted edges and cannot-link violations by cluster root once: O(E + C).
+        inner_by_root: dict[RecordKey, dict[frozenset[RecordKey], float]] = defaultdict(dict)
+        for e in accepted:
+            root = uf.find(e.a)
+            if root == uf.find(e.b):
+                inner_by_root[root][frozenset((e.a, e.b))] = e.score
+        violations_by_root: dict[RecordKey, list[tuple[int, RecordKey, RecordKey]]] = defaultdict(
+            list
+        )
+        seen_cannot: set[frozenset[RecordKey]] = set()
+        for index, (x, y) in enumerate(p.cannot_link):
+            pair = frozenset((x, y))
+            if x in node_set and y in node_set and pair not in seen_cannot:
+                seen_cannot.add(pair)
+                root = uf.find(x)
+                if root == uf.find(y):
+                    violations_by_root[root].append((index, min(x, y), max(x, y)))
         clusters = []
+        conflict_pairs: list[ConstraintConflict] = []
         for cid, group in enumerate(uf.groups(), start=1):
-            inner = [e for e in accepted if e.a in group and e.b in group]
-            missing_direct = sum(
-                1 for x, y in combinations(group, 2) if frozenset((x, y)) not in accepted_set
-            )
-            conflict_pairs = [
-                (x, y) for x, y in combinations(group, 2) if frozenset((x, y)) in cannot
-            ]
-            for x, y in conflict_pairs:
+            root = uf.find(group[0])
+            inner = inner_by_root.get(root, {})
+            n = len(group)
+            missing_direct = n * (n - 1) // 2 - len(inner)
+            violations = violations_by_root.get(root, [])
+            for index, x, y in violations:
+                conflict_pairs.append(ConstraintConflict(cid, index, x, y))
                 conflicts.append(
-                    f"cluster {cid}: cannot-link pair {x} / {y} placed together by {p.method}"
+                    f"cluster {cid}: cannot_link[{index}] placed together by {p.method}"
                 )
-            transitive = len(group) >= 3 and missing_direct > 0
+            transitive = n >= 3 and missing_direct > 0
             if transitive:
                 warnings.append(
                     f"cluster {cid}: {missing_direct} member pair(s) linked only transitively"
@@ -266,12 +316,14 @@ class Resolver:
                     tuple(group),
                     group[0],
                     len(inner),
-                    min((e.score for e in inner), default=None),
+                    min(inner.values(), default=None),
                     transitive,
-                    bool(conflict_pairs),
+                    bool(violations),
                 )
             )
-        return Resolution(p, clusters, accepted, rejected, conflicts, warnings)
+        return Resolution(
+            p, clusters, accepted, rejected, conflicts, warnings, conflict_pairs=conflict_pairs
+        )
 
     def _agglomerative(
         self,

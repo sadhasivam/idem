@@ -1,0 +1,22 @@
+# Caddy reverse proxy for IDEM Lab. remote-setup.sh renders this into /etc/caddy/Caddyfile.
+#   __SITE__  -> your domain (automatic HTTPS from Let's Encrypt) or ":80" (plain HTTP by IP)
+#   __USER__  -> login name for reviewers
+#   __HASH__  -> bcrypt hash of the password (never the password itself)
+__SITE__ {
+	encode zstd gzip
+
+	basic_auth {
+		__USER__ __HASH__
+	}
+
+	# IDEM Lab listens on loopback only. Caddy proxies NiceGUI's websocket automatically.
+	reverse_proxy 127.0.0.1:8080
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+}

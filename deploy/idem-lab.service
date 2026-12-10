@@ -1,0 +1,38 @@
+# systemd unit for IDEM Lab. Installed by deploy/remote-setup.sh as
+# /etc/systemd/system/idem-lab.service.
+#
+# The app binds to loopback only (127.0.0.1:8080). Caddy is the only public entry point and
+# adds HTTPS and a password prompt. systemd keeps it running after you log out of SSH,
+# restarts it if it crashes, and starts it again when the droplet reboots.
+[Unit]
+Description=IDEM Lab (NiceGUI workbench on loopback; public access through Caddy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=idem-lab
+Group=idem-lab
+WorkingDirectory=/var/lib/idem-lab
+Environment=HOME=/var/lib/idem-lab
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/idem-lab/venv/bin/python -m idem.web --host 127.0.0.1 --port 8080
+Restart=always
+RestartSec=3
+
+# Hardening: read-only system, private /tmp, no privilege escalation, memory cap.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/idem-lab
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

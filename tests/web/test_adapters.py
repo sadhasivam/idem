@@ -251,6 +251,20 @@ def test_resolution_and_pair_parsing() -> None:
         .size
         == 1
     )
+    assert blocked["conflict_rows"] == []
+    flagged = AL.run_resolution(
+        m["scores"],
+        m["nodes"],
+        m["records"],
+        method="connected_components",
+        threshold=0.9,
+        review=0.75,
+        cannot_link=f"{first[0]}, {first[1]}",
+    )
+    rows = flagged["conflict_rows"]
+    assert len(rows) == 1 and {rows[0]["a"], rows[0]["b"]} == {first[0], first[1]}
+    assert rows[0]["constraint"] == "cannot_link[0]"
+    assert all(first[0] not in msg for msg in flagged["resolution"].conflicts)
 
 
 def test_capabilities_reflect_registry() -> None:

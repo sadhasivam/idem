@@ -10,12 +10,22 @@
 * Blocking quality: :func:`evaluate_blocking` reports candidate recall, pair quality, per-rule
   recall and every missed labelled pair with a per-rule reason (``reduction_ratio`` alone hides
   missed matches).
-* ``max_candidates`` bounds memory. It is enforced **while pairs are generated**: every rule
-  streams pairs straight into the single candidate table, and a new pair that would exceed the
-  limit raises :class:`CandidateLimitError` before it is stored. No per-rule intermediate pair
-  set is built, so the candidate table never holds more than ``max_candidates`` pairs. Rule
-  membership is kept as a bitmask per pair. Other working memory is bounded by the input size
-  (block index, sort entries).
+* ``max_candidates`` limits the number of **unique candidate pairs**, not total memory. It is
+  enforced while pairs are generated: every rule streams pairs straight into one candidate
+  table (pair -> rule bitmask), and a new pair that would exceed the limit raises
+  :class:`CandidateLimitError` before it is stored. No per-rule intermediate pair set exists.
+  Peak memory is therefore roughly:
+
+  - the candidate table, at most ``max_candidates`` entries;
+  - plus each keyed rule's block index, which grows with records × keys emitted per record
+    (``InvertedIndexBlock`` emits one key per qualifying token); sorted-neighborhood entries
+    grow with records;
+  - plus, during final materialization, the sorted key list and the ``CandidatePair`` output
+    alongside the table (the table is cleared afterwards). Measured on CPython 3.14 for
+    400,000 pairs: table 44 MiB, returned set 25 MiB, peak 72 MiB (about 1.6x the table, 3x
+    the result).
+
+  The returned :class:`CandidateSet` holds every pair in memory. Size the limit for that.
 """
 
 from __future__ import annotations

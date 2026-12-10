@@ -17,6 +17,12 @@ python -m idem.web --host 127.0.0.1 --port 8080 [--open]
   127.0.0.1.
 * Without the extra, `python -m idem.web` exits with a message saying to install `idem-er[web]`.
 
+## Sharing on a server
+To let people try it, deploy it behind a reverse proxy instead of opening the app itself:
+`make deploy HOST=root@<server> [DOMAIN=lab.example.com]` (see `deploy/README.md`). The app
+stays on `127.0.0.1:8080` as a systemd service. Caddy adds a login prompt, plus HTTPS when a
+domain is set, and is the only public entry point.
+
 ## Architecture
 ```
 idem/web/

@@ -18,7 +18,7 @@ from idem.blocking import (
     evaluate_blocking,
 )
 from idem.contracts import Record, RecordKey, make_records
-from idem.errors import ConfigurationError, InputValueError
+from idem.errors import ConfigurationError, InputTypeError, InputValueError
 from idem.evaluation import confusion, threshold_curve
 from idem.matching import (
     Condition,
@@ -361,6 +361,43 @@ def test_resolution_cannot_link_and_transitive_warning() -> None:
     )
     assert sorted(c_.size for c_ in sl.clusters) == [1, 2] and not sl.conflicts
     assert any("cannot-link" in r.reason for r in sl.rejected)
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -float("inf"), 1.5, -0.5])
+def test_edge_rejects_invalid_scores(bad: float) -> None:
+    a, b = K("s", "a"), K("s", "b")
+    with pytest.raises(InputValueError):
+        Edge.of(a, b, bad)
+    with pytest.raises(InputValueError):
+        Edge(a, b, bad)  # direct construction enforces the same contract
+
+
+def test_edge_score_type_and_bounds() -> None:
+    a, b = K("s", "a"), K("s", "b")
+    assert Edge.of(a, b, 0).score == 0.0 and Edge.of(a, b, 1).score == 1.0
+    for bad in ("0.9", None, True):
+        with pytest.raises(InputTypeError):
+            Edge(a, b, bad)  # type: ignore[arg-type]
+
+
+def test_conflicts_are_structured_and_identifier_free() -> None:
+    a, b, c = K("s", "alpha"), K("s", "bravo"), K("s", "charlie")
+    edges = [Edge.of(a, b, 0.95), Edge.of(b, c, 0.9)]
+    policy = ResolutionPolicy(
+        "connected_components", 0.8, cannot_link=((a, c), (c, a), (a, K("s", "zulu")))
+    )
+    res = Resolver(policy).resolve([a, b, c], edges)
+    assert res.conflicts == ["cluster 1: cannot_link[0] placed together by connected_components"]
+    [evidence] = res.conflict_pairs
+    assert (evidence.cluster_id, evidence.cannot_link_index, evidence.a, evidence.b) == (1, 0, a, c)
+    for text in [*res.conflicts, *res.warnings, repr(evidence)]:
+        assert "alpha" not in text and "charlie" not in text
+    cluster = res.clusters[0]
+    assert cluster.conflict and cluster.accepted_edges == 2 and cluster.min_edge_score == 0.9
+    assert res.warnings == [
+        "cannot_link[2] names a record outside the node universe; constraint not applied",
+        "cluster 1: 1 member pair(s) linked only transitively",
+    ]
 
 
 def test_complete_vs_average_linkage() -> None:

@@ -130,10 +130,27 @@ def page(session: Session) -> None:
                     ),
                 ]
             )
-            for c in res.conflicts:
-                notice(c, "err")
+            if r["conflict_rows"]:
+                notice(
+                    f"{len(r['conflict_rows'])} cannot-link pair(s) placed in the same cluster "
+                    "(connected components does not enforce cannot-link; it reports it).",
+                    "err",
+                )
+                table(
+                    r["conflict_rows"],
+                    [
+                        ("cluster", "Cluster"),
+                        ("constraint", "Constraint"),
+                        ("a", "Record A"),
+                        ("a_name", "Name A"),
+                        ("b", "Record B"),
+                        ("b_name", "Name B"),
+                    ],
+                    mark="conflict-table",
+                    pagination=None,
+                )
             for w in res.warnings[:10]:
-                notice(f"Transitive merge: {w}")
+                notice(f"Transitive merge: {w}" if "transitively" in w else w)
             g = r["graph"]
             with panel():
                 with ui.row().classes("w-full items-center gap-3"):

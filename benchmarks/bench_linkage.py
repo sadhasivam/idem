@@ -130,7 +130,40 @@ CITIES = [
     "Atlanta",
     "Seattle",
 ]
+SYLLABLES = [
+    "ka",
+    "lo",
+    "mi",
+    "ra",
+    "ten",
+    "vo",
+    "sar",
+    "bel",
+    "dor",
+    "fin",
+    "gal",
+    "har",
+    "jo",
+    "kel",
+    "lun",
+    "mar",
+    "nor",
+    "pel",
+    "quin",
+    "ros",
+    "sel",
+    "tor",
+    "ul",
+    "ven",
+    "wil",
+    "xan",
+    "yor",
+    "zen",
+    "ash",
+    "bro",
+]
 DUP_SHARE = 0.4
+MATERIALIZE_MAX = 1_000_000  # measure Matcher.score() (materialized, sorted) only up to this
 EDGE_FLOOR = 0.75  # scores below this are not resolution edges (review band floor)
 
 
@@ -148,11 +181,14 @@ def datasets(
     zips = [f"{rng.randint(1000, 99999):05d}" for _ in range(max(50, n // 5))]
     weights = [1.0 / (i + 1) ** 0.6 for i in range(len(zips))]  # skewed postal codes (Zipf 0.6)
 
+    def coined() -> str:  # diverse first words, like real organization names
+        return "".join(rng.choice(SYLLABLES) for _ in range(rng.randint(2, 3))).capitalize()
+
     def entity() -> dict[str, Any]:
         long_suffix, short_suffix = rng.choice(SUFFIX)
         st_long, st_short = rng.choice(STREET_SUFFIX)
         return {
-            "name": f"{rng.choice(WORDS)} {rng.choice(WORDS)} {rng.choice(KINDS)} {long_suffix}",
+            "name": f"{coined()} {rng.choice(WORDS)} {rng.choice(KINDS)} {long_suffix}",
             "short": short_suffix,
             "long": long_suffix,
             "number": rng.randint(1, 9999),
@@ -281,8 +317,11 @@ def run_size(n: int, seed: int, linkage_max_nodes: int, rules: list[Any], matche
         f"{ev.recall:.4f}, missed {ev.missed:,} | skipped blocks {len(cs.stats.skipped_blocks)}"
     )
 
-    scores, t_match = timed(lambda: matcher.score(cs, records))
-    _, _, m_match = measure(lambda: matcher.score(cs, records))
+    def stream() -> list[Any]:
+        return list(matcher.iter_scores(cs, records, min_score=EDGE_FLOOR))
+
+    kept, t_match = timed(stream)
+    _, _, m_match = measure(stream)
     sample = cs.pairs[: min(2_000, len(cs.pairs))]
     lat = []
     for p in sample:
@@ -291,11 +330,23 @@ def run_size(n: int, seed: int, linkage_max_nodes: int, rules: list[Any], matche
         lat.append((time.perf_counter_ns() - t0) / 1_000)
     q = statistics.quantiles(lat, n=100)
     print(
-        f"matching   : {t_match:7.2f} s | peak {m_match:7.1f} MiB | {len(scores) / t_match:,.0f} pairs/s | "
-        f"compare_pair p50 {q[49]:.1f} µs, p99 {q[98]:.1f} µs"
+        f"matching   : {t_match:7.2f} s | peak {m_match:7.1f} MiB | {len(cs) / t_match:,.0f} pairs/s | "
+        f"compare_pair p50 {q[49]:.1f} µs, p99 {q[98]:.1f} µs | streaming iter_scores, "
+        f"{len(kept):,} kept (score >= {EDGE_FLOOR})"
     )
+    if len(cs) <= MATERIALIZE_MAX:
+        _, _, m_mat = measure(lambda: matcher.score(cs, records))
+        print(
+            f"  score() materialized + sorted: peak {m_mat:7.1f} MiB "
+            f"({m_mat * 2**20 / max(1, len(cs)):,.0f} B/pair)"
+        )
+    else:
+        print(
+            f"  score() materialized: not run ({len(cs):,} candidates > {MATERIALIZE_MAX:,}); "
+            "use iter_scores at this size"
+        )
 
-    edges = [e for e in edges_from_scores(scores) if e.score >= EDGE_FLOOR]
+    edges = edges_from_scores(kept)
     nodes = sorted({k for e in edges for k in (e.a, e.b)})
     print(
         f"resolution : {len(edges):,} edges with score >= {EDGE_FLOOR} over {len(nodes):,} nodes (threshold 0.85)"
