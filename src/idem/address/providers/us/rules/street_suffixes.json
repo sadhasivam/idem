@@ -1,0 +1,1801 @@
+{
+ "source": "USPS Publication 28 - Postal Addressing Standards, October 2024 (PSN 7610-03-000-3688), Appendix C1",
+ "conflicts_resolved": [
+  {
+   "variant": "MDW",
+   "listed_under": "MDWS",
+   "resolved_to": "MDW"
+  }
+ ],
+ "entries": [
+  {
+   "primary": "ALLEY",
+   "standard": "ALY",
+   "variants": [
+    "ALLEE",
+    "ALLEY",
+    "ALLY",
+    "ALY"
+   ]
+  },
+  {
+   "primary": "ANEX",
+   "standard": "ANX",
+   "variants": [
+    "ANEX",
+    "ANNEX",
+    "ANNX",
+    "ANX"
+   ]
+  },
+  {
+   "primary": "ARCADE",
+   "standard": "ARC",
+   "variants": [
+    "ARC",
+    "ARCADE"
+   ]
+  },
+  {
+   "primary": "AVENUE",
+   "standard": "AVE",
+   "variants": [
+    "AV",
+    "AVE",
+    "AVEN",
+    "AVENU",
+    "AVENUE",
+    "AVN",
+    "AVNUE"
+   ]
+  },
+  {
+   "primary": "BAYOU",
+   "standard": "BYU",
+   "variants": [
+    "BAYOO",
+    "BAYOU",
+    "BYU"
+   ]
+  },
+  {
+   "primary": "BEACH",
+   "standard": "BCH",
+   "variants": [
+    "BCH",
+    "BEACH"
+   ]
+  },
+  {
+   "primary": "BEND",
+   "standard": "BND",
+   "variants": [
+    "BEND",
+    "BND"
+   ]
+  },
+  {
+   "primary": "BLUFF",
+   "standard": "BLF",
+   "variants": [
+    "BLF",
+    "BLUF",
+    "BLUFF"
+   ]
+  },
+  {
+   "primary": "BLUFFS",
+   "standard": "BLFS",
+   "variants": [
+    "BLFS",
+    "BLUFFS"
+   ]
+  },
+  {
+   "primary": "BOTTOM",
+   "standard": "BTM",
+   "variants": [
+    "BOT",
+    "BOTTM",
+    "BOTTOM",
+    "BTM"
+   ]
+  },
+  {
+   "primary": "BOULEVARD",
+   "standard": "BLVD",
+   "variants": [
+    "BLVD",
+    "BOUL",
+    "BOULEVARD",
+    "BOULV"
+   ]
+  },
+  {
+   "primary": "BRANCH",
+   "standard": "BR",
+   "variants": [
+    "BR",
+    "BRANCH",
+    "BRNCH"
+   ]
+  },
+  {
+   "primary": "BRIDGE",
+   "standard": "BRG",
+   "variants": [
+    "BRDGE",
+    "BRG",
+    "BRIDGE"
+   ]
+  },
+  {
+   "primary": "BROOK",
+   "standard": "BRK",
+   "variants": [
+    "BRK",
+    "BROOK"
+   ]
+  },
+  {
+   "primary": "BROOKS",
+   "standard": "BRKS",
+   "variants": [
+    "BRKS",
+    "BROOKS"
+   ]
+  },
+  {
+   "primary": "BURG",
+   "standard": "BG",
+   "variants": [
+    "BG",
+    "BURG"
+   ]
+  },
+  {
+   "primary": "BURGS",
+   "standard": "BGS",
+   "variants": [
+    "BGS",
+    "BURGS"
+   ]
+  },
+  {
+   "primary": "BYPASS",
+   "standard": "BYP",
+   "variants": [
+    "BYP",
+    "BYPA",
+    "BYPAS",
+    "BYPASS",
+    "BYPS"
+   ]
+  },
+  {
+   "primary": "CAMP",
+   "standard": "CP",
+   "variants": [
+    "CAMP",
+    "CMP",
+    "CP"
+   ]
+  },
+  {
+   "primary": "CANYON",
+   "standard": "CYN",
+   "variants": [
+    "CANYN",
+    "CANYON",
+    "CNYN",
+    "CYN"
+   ]
+  },
+  {
+   "primary": "CAPE",
+   "standard": "CPE",
+   "variants": [
+    "CAPE",
+    "CPE"
+   ]
+  },
+  {
+   "primary": "CAUSEWAY",
+   "standard": "CSWY",
+   "variants": [
+    "CAUSEWAY",
+    "CAUSWA",
+    "CSWY"
+   ]
+  },
+  {
+   "primary": "CENTER",
+   "standard": "CTR",
+   "variants": [
+    "CEN",
+    "CENT",
+    "CENTER",
+    "CENTR",
+    "CENTRE",
+    "CNTER",
+    "CNTR",
+    "CTR"
+   ]
+  },
+  {
+   "primary": "CENTERS",
+   "standard": "CTRS",
+   "variants": [
+    "CENTERS",
+    "CTRS"
+   ]
+  },
+  {
+   "primary": "CIRCLE",
+   "standard": "CIR",
+   "variants": [
+    "CIR",
+    "CIRC",
+    "CIRCL",
+    "CIRCLE",
+    "CRCL",
+    "CRCLE"
+   ]
+  },
+  {
+   "primary": "CIRCLES",
+   "standard": "CIRS",
+   "variants": [
+    "CIRCLES",
+    "CIRS"
+   ]
+  },
+  {
+   "primary": "CLIFF",
+   "standard": "CLF",
+   "variants": [
+    "CLF",
+    "CLIFF"
+   ]
+  },
+  {
+   "primary": "CLIFFS",
+   "standard": "CLFS",
+   "variants": [
+    "CLFS",
+    "CLIFFS"
+   ]
+  },
+  {
+   "primary": "CLUB",
+   "standard": "CLB",
+   "variants": [
+    "CLB",
+    "CLUB"
+   ]
+  },
+  {
+   "primary": "COMMON",
+   "standard": "CMN",
+   "variants": [
+    "CMN",
+    "COMMON"
+   ]
+  },
+  {
+   "primary": "COMMONS",
+   "standard": "CMNS",
+   "variants": [
+    "CMNS",
+    "COMMONS"
+   ]
+  },
+  {
+   "primary": "CORNER",
+   "standard": "COR",
+   "variants": [
+    "COR",
+    "CORNER"
+   ]
+  },
+  {
+   "primary": "CORNERS",
+   "standard": "CORS",
+   "variants": [
+    "CORNERS",
+    "CORS"
+   ]
+  },
+  {
+   "primary": "COURSE",
+   "standard": "CRSE",
+   "variants": [
+    "COURSE",
+    "CRSE"
+   ]
+  },
+  {
+   "primary": "COURT",
+   "standard": "CT",
+   "variants": [
+    "COURT",
+    "CT"
+   ]
+  },
+  {
+   "primary": "COURTS",
+   "standard": "CTS",
+   "variants": [
+    "COURTS",
+    "CTS"
+   ]
+  },
+  {
+   "primary": "COVE",
+   "standard": "CV",
+   "variants": [
+    "COVE",
+    "CV"
+   ]
+  },
+  {
+   "primary": "COVES",
+   "standard": "CVS",
+   "variants": [
+    "COVES",
+    "CVS"
+   ]
+  },
+  {
+   "primary": "CREEK",
+   "standard": "CRK",
+   "variants": [
+    "CREEK",
+    "CRK"
+   ]
+  },
+  {
+   "primary": "CRESCENT",
+   "standard": "CRES",
+   "variants": [
+    "CRES",
+    "CRESCENT",
+    "CRSENT",
+    "CRSNT"
+   ]
+  },
+  {
+   "primary": "CREST",
+   "standard": "CRST",
+   "variants": [
+    "CREST",
+    "CRST"
+   ]
+  },
+  {
+   "primary": "CROSSING",
+   "standard": "XING",
+   "variants": [
+    "CROSSING",
+    "CRSSNG",
+    "XING"
+   ]
+  },
+  {
+   "primary": "CROSSROAD",
+   "standard": "XRD",
+   "variants": [
+    "CROSSROAD",
+    "XRD"
+   ]
+  },
+  {
+   "primary": "CROSSROADS",
+   "standard": "XRDS",
+   "variants": [
+    "CROSSROADS",
+    "XRDS"
+   ]
+  },
+  {
+   "primary": "CURVE",
+   "standard": "CURV",
+   "variants": [
+    "CURV",
+    "CURVE"
+   ]
+  },
+  {
+   "primary": "DALE",
+   "standard": "DL",
+   "variants": [
+    "DALE",
+    "DL"
+   ]
+  },
+  {
+   "primary": "DAM",
+   "standard": "DM",
+   "variants": [
+    "DAM",
+    "DM"
+   ]
+  },
+  {
+   "primary": "DIVIDE",
+   "standard": "DV",
+   "variants": [
+    "DIV",
+    "DIVIDE",
+    "DV",
+    "DVD"
+   ]
+  },
+  {
+   "primary": "DRIVE",
+   "standard": "DR",
+   "variants": [
+    "DR",
+    "DRIV",
+    "DRIVE",
+    "DRV"
+   ]
+  },
+  {
+   "primary": "DRIVES",
+   "standard": "DRS",
+   "variants": [
+    "DRIVES",
+    "DRS"
+   ]
+  },
+  {
+   "primary": "ESTATE",
+   "standard": "EST",
+   "variants": [
+    "EST",
+    "ESTATE"
+   ]
+  },
+  {
+   "primary": "ESTATES",
+   "standard": "ESTS",
+   "variants": [
+    "ESTATES",
+    "ESTS"
+   ]
+  },
+  {
+   "primary": "EXPRESSWAY",
+   "standard": "EXPY",
+   "variants": [
+    "EXP",
+    "EXPR",
+    "EXPRESS",
+    "EXPRESSWAY",
+    "EXPW",
+    "EXPY"
+   ]
+  },
+  {
+   "primary": "EXTENSION",
+   "standard": "EXT",
+   "variants": [
+    "EXT",
+    "EXTENSION",
+    "EXTN",
+    "EXTNSN"
+   ]
+  },
+  {
+   "primary": "EXTENSIONS",
+   "standard": "EXTS",
+   "variants": [
+    "EXTENSIONS",
+    "EXTS"
+   ]
+  },
+  {
+   "primary": "FALL",
+   "standard": "FALL",
+   "variants": [
+    "FALL"
+   ]
+  },
+  {
+   "primary": "FALLS",
+   "standard": "FLS",
+   "variants": [
+    "FALLS",
+    "FLS"
+   ]
+  },
+  {
+   "primary": "FERRY",
+   "standard": "FRY",
+   "variants": [
+    "FERRY",
+    "FRRY",
+    "FRY"
+   ]
+  },
+  {
+   "primary": "FIELD",
+   "standard": "FLD",
+   "variants": [
+    "FIELD",
+    "FLD"
+   ]
+  },
+  {
+   "primary": "FIELDS",
+   "standard": "FLDS",
+   "variants": [
+    "FIELDS",
+    "FLDS"
+   ]
+  },
+  {
+   "primary": "FLAT",
+   "standard": "FLT",
+   "variants": [
+    "FLAT",
+    "FLT"
+   ]
+  },
+  {
+   "primary": "FLATS",
+   "standard": "FLTS",
+   "variants": [
+    "FLATS",
+    "FLTS"
+   ]
+  },
+  {
+   "primary": "FORD",
+   "standard": "FRD",
+   "variants": [
+    "FORD",
+    "FRD"
+   ]
+  },
+  {
+   "primary": "FORDS",
+   "standard": "FRDS",
+   "variants": [
+    "FORDS",
+    "FRDS"
+   ]
+  },
+  {
+   "primary": "FOREST",
+   "standard": "FRST",
+   "variants": [
+    "FOREST",
+    "FORESTS",
+    "FRST"
+   ]
+  },
+  {
+   "primary": "FORGE",
+   "standard": "FRG",
+   "variants": [
+    "FORG",
+    "FORGE",
+    "FRG"
+   ]
+  },
+  {
+   "primary": "FORGES",
+   "standard": "FRGS",
+   "variants": [
+    "FORGES",
+    "FRGS"
+   ]
+  },
+  {
+   "primary": "FORK",
+   "standard": "FRK",
+   "variants": [
+    "FORK",
+    "FRK"
+   ]
+  },
+  {
+   "primary": "FORKS",
+   "standard": "FRKS",
+   "variants": [
+    "FORKS",
+    "FRKS"
+   ]
+  },
+  {
+   "primary": "FORT",
+   "standard": "FT",
+   "variants": [
+    "FORT",
+    "FRT",
+    "FT"
+   ]
+  },
+  {
+   "primary": "FREEWAY",
+   "standard": "FWY",
+   "variants": [
+    "FREEWAY",
+    "FREEWY",
+    "FRWAY",
+    "FRWY",
+    "FWY"
+   ]
+  },
+  {
+   "primary": "GARDEN",
+   "standard": "GDN",
+   "variants": [
+    "GARDEN",
+    "GARDN",
+    "GDN",
+    "GRDEN",
+    "GRDN"
+   ]
+  },
+  {
+   "primary": "GARDENS",
+   "standard": "GDNS",
+   "variants": [
+    "GARDENS",
+    "GDNS",
+    "GRDNS"
+   ]
+  },
+  {
+   "primary": "GATEWAY",
+   "standard": "GTWY",
+   "variants": [
+    "GATEWAY",
+    "GATEWY",
+    "GATWAY",
+    "GTWAY",
+    "GTWY"
+   ]
+  },
+  {
+   "primary": "GLEN",
+   "standard": "GLN",
+   "variants": [
+    "GLEN",
+    "GLN"
+   ]
+  },
+  {
+   "primary": "GLENS",
+   "standard": "GLNS",
+   "variants": [
+    "GLENS",
+    "GLNS"
+   ]
+  },
+  {
+   "primary": "GREEN",
+   "standard": "GRN",
+   "variants": [
+    "GREEN",
+    "GRN"
+   ]
+  },
+  {
+   "primary": "GREENS",
+   "standard": "GRNS",
+   "variants": [
+    "GREENS",
+    "GRNS"
+   ]
+  },
+  {
+   "primary": "GROVE",
+   "standard": "GRV",
+   "variants": [
+    "GROV",
+    "GROVE",
+    "GRV"
+   ]
+  },
+  {
+   "primary": "GROVES",
+   "standard": "GRVS",
+   "variants": [
+    "GROVES",
+    "GRVS"
+   ]
+  },
+  {
+   "primary": "HARBOR",
+   "standard": "HBR",
+   "variants": [
+    "HARB",
+    "HARBOR",
+    "HARBR",
+    "HBR",
+    "HRBOR"
+   ]
+  },
+  {
+   "primary": "HARBORS",
+   "standard": "HBRS",
+   "variants": [
+    "HARBORS",
+    "HBRS"
+   ]
+  },
+  {
+   "primary": "HAVEN",
+   "standard": "HVN",
+   "variants": [
+    "HAVEN",
+    "HVN"
+   ]
+  },
+  {
+   "primary": "HEIGHTS",
+   "standard": "HTS",
+   "variants": [
+    "HEIGHTS",
+    "HT",
+    "HTS"
+   ]
+  },
+  {
+   "primary": "HIGHWAY",
+   "standard": "HWY",
+   "variants": [
+    "HIGHWAY",
+    "HIGHWY",
+    "HIWAY",
+    "HIWY",
+    "HWAY",
+    "HWY"
+   ]
+  },
+  {
+   "primary": "HILL",
+   "standard": "HL",
+   "variants": [
+    "HILL",
+    "HL"
+   ]
+  },
+  {
+   "primary": "HILLS",
+   "standard": "HLS",
+   "variants": [
+    "HILLS",
+    "HLS"
+   ]
+  },
+  {
+   "primary": "HOLLOW",
+   "standard": "HOLW",
+   "variants": [
+    "HLLW",
+    "HOLLOW",
+    "HOLLOWS",
+    "HOLW",
+    "HOLWS"
+   ]
+  },
+  {
+   "primary": "INLET",
+   "standard": "INLT",
+   "variants": [
+    "INLET",
+    "INLT"
+   ]
+  },
+  {
+   "primary": "ISLAND",
+   "standard": "IS",
+   "variants": [
+    "IS",
+    "ISLAND",
+    "ISLND"
+   ]
+  },
+  {
+   "primary": "ISLANDS",
+   "standard": "ISS",
+   "variants": [
+    "ISLANDS",
+    "ISLNDS",
+    "ISS"
+   ]
+  },
+  {
+   "primary": "ISLE",
+   "standard": "ISLE",
+   "variants": [
+    "ISLE",
+    "ISLES"
+   ]
+  },
+  {
+   "primary": "JUNCTION",
+   "standard": "JCT",
+   "variants": [
+    "JCT",
+    "JCTION",
+    "JCTN",
+    "JUNCTION",
+    "JUNCTN",
+    "JUNCTON"
+   ]
+  },
+  {
+   "primary": "JUNCTIONS",
+   "standard": "JCTS",
+   "variants": [
+    "JCTNS",
+    "JCTS",
+    "JUNCTIONS"
+   ]
+  },
+  {
+   "primary": "KEY",
+   "standard": "KY",
+   "variants": [
+    "KEY",
+    "KY"
+   ]
+  },
+  {
+   "primary": "KEYS",
+   "standard": "KYS",
+   "variants": [
+    "KEYS",
+    "KYS"
+   ]
+  },
+  {
+   "primary": "KNOLL",
+   "standard": "KNL",
+   "variants": [
+    "KNL",
+    "KNOL",
+    "KNOLL"
+   ]
+  },
+  {
+   "primary": "KNOLLS",
+   "standard": "KNLS",
+   "variants": [
+    "KNLS",
+    "KNOLLS"
+   ]
+  },
+  {
+   "primary": "LAKE",
+   "standard": "LK",
+   "variants": [
+    "LAKE",
+    "LK"
+   ]
+  },
+  {
+   "primary": "LAKES",
+   "standard": "LKS",
+   "variants": [
+    "LAKES",
+    "LKS"
+   ]
+  },
+  {
+   "primary": "LAND",
+   "standard": "LAND",
+   "variants": [
+    "LAND"
+   ]
+  },
+  {
+   "primary": "LANDING",
+   "standard": "LNDG",
+   "variants": [
+    "LANDING",
+    "LNDG",
+    "LNDNG"
+   ]
+  },
+  {
+   "primary": "LANE",
+   "standard": "LN",
+   "variants": [
+    "LANE",
+    "LN"
+   ]
+  },
+  {
+   "primary": "LIGHT",
+   "standard": "LGT",
+   "variants": [
+    "LGT",
+    "LIGHT"
+   ]
+  },
+  {
+   "primary": "LIGHTS",
+   "standard": "LGTS",
+   "variants": [
+    "LGTS",
+    "LIGHTS"
+   ]
+  },
+  {
+   "primary": "LOAF",
+   "standard": "LF",
+   "variants": [
+    "LF",
+    "LOAF"
+   ]
+  },
+  {
+   "primary": "LOCK",
+   "standard": "LCK",
+   "variants": [
+    "LCK",
+    "LOCK"
+   ]
+  },
+  {
+   "primary": "LOCKS",
+   "standard": "LCKS",
+   "variants": [
+    "LCKS",
+    "LOCKS"
+   ]
+  },
+  {
+   "primary": "LODGE",
+   "standard": "LDG",
+   "variants": [
+    "LDG",
+    "LDGE",
+    "LODG",
+    "LODGE"
+   ]
+  },
+  {
+   "primary": "LOOP",
+   "standard": "LOOP",
+   "variants": [
+    "LOOP",
+    "LOOPS"
+   ]
+  },
+  {
+   "primary": "MALL",
+   "standard": "MALL",
+   "variants": [
+    "MALL"
+   ]
+  },
+  {
+   "primary": "MANOR",
+   "standard": "MNR",
+   "variants": [
+    "MANOR",
+    "MNR"
+   ]
+  },
+  {
+   "primary": "MANORS",
+   "standard": "MNRS",
+   "variants": [
+    "MANORS",
+    "MNRS"
+   ]
+  },
+  {
+   "primary": "MEADOW",
+   "standard": "MDW",
+   "variants": [
+    "MDW",
+    "MEADOW"
+   ]
+  },
+  {
+   "primary": "MEADOWS",
+   "standard": "MDWS",
+   "variants": [
+    "MDWS",
+    "MEADOWS",
+    "MEDOWS"
+   ]
+  },
+  {
+   "primary": "MEWS",
+   "standard": "MEWS",
+   "variants": [
+    "MEWS"
+   ]
+  },
+  {
+   "primary": "MILL",
+   "standard": "ML",
+   "variants": [
+    "MILL",
+    "ML"
+   ]
+  },
+  {
+   "primary": "MILLS",
+   "standard": "MLS",
+   "variants": [
+    "MILLS",
+    "MLS"
+   ]
+  },
+  {
+   "primary": "MISSION",
+   "standard": "MSN",
+   "variants": [
+    "MISSION",
+    "MISSN",
+    "MSN",
+    "MSSN"
+   ]
+  },
+  {
+   "primary": "MOTORWAY",
+   "standard": "MTWY",
+   "variants": [
+    "MOTORWAY",
+    "MTWY"
+   ]
+  },
+  {
+   "primary": "MOUNT",
+   "standard": "MT",
+   "variants": [
+    "MNT",
+    "MOUNT",
+    "MT"
+   ]
+  },
+  {
+   "primary": "MOUNTAIN",
+   "standard": "MTN",
+   "variants": [
+    "MNTAIN",
+    "MNTN",
+    "MOUNTAIN",
+    "MOUNTIN",
+    "MTIN",
+    "MTN"
+   ]
+  },
+  {
+   "primary": "MOUNTAINS",
+   "standard": "MTNS",
+   "variants": [
+    "MNTNS",
+    "MOUNTAINS",
+    "MTNS"
+   ]
+  },
+  {
+   "primary": "NECK",
+   "standard": "NCK",
+   "variants": [
+    "NCK",
+    "NECK"
+   ]
+  },
+  {
+   "primary": "ORCHARD",
+   "standard": "ORCH",
+   "variants": [
+    "ORCH",
+    "ORCHARD",
+    "ORCHRD"
+   ]
+  },
+  {
+   "primary": "OVAL",
+   "standard": "OVAL",
+   "variants": [
+    "OVAL",
+    "OVL"
+   ]
+  },
+  {
+   "primary": "OVERPASS",
+   "standard": "OPAS",
+   "variants": [
+    "OPAS",
+    "OVERPASS"
+   ]
+  },
+  {
+   "primary": "PARK",
+   "standard": "PARK",
+   "variants": [
+    "PARK",
+    "PRK"
+   ]
+  },
+  {
+   "primary": "PARKS",
+   "standard": "PARK",
+   "variants": [
+    "PARK",
+    "PARKS"
+   ]
+  },
+  {
+   "primary": "PARKWAY",
+   "standard": "PKWY",
+   "variants": [
+    "PARKWAY",
+    "PARKWY",
+    "PKWAY",
+    "PKWY",
+    "PKY"
+   ]
+  },
+  {
+   "primary": "PARKWAYS",
+   "standard": "PKWY",
+   "variants": [
+    "PARKWAYS",
+    "PKWY",
+    "PKWYS"
+   ]
+  },
+  {
+   "primary": "PASS",
+   "standard": "PASS",
+   "variants": [
+    "PASS"
+   ]
+  },
+  {
+   "primary": "PASSAGE",
+   "standard": "PSGE",
+   "variants": [
+    "PASSAGE",
+    "PSGE"
+   ]
+  },
+  {
+   "primary": "PATH",
+   "standard": "PATH",
+   "variants": [
+    "PATH",
+    "PATHS"
+   ]
+  },
+  {
+   "primary": "PIKE",
+   "standard": "PIKE",
+   "variants": [
+    "PIKE",
+    "PIKES"
+   ]
+  },
+  {
+   "primary": "PINE",
+   "standard": "PNE",
+   "variants": [
+    "PINE",
+    "PNE"
+   ]
+  },
+  {
+   "primary": "PINES",
+   "standard": "PNES",
+   "variants": [
+    "PINES",
+    "PNES"
+   ]
+  },
+  {
+   "primary": "PLACE",
+   "standard": "PL",
+   "variants": [
+    "PL",
+    "PLACE"
+   ]
+  },
+  {
+   "primary": "PLAIN",
+   "standard": "PLN",
+   "variants": [
+    "PLAIN",
+    "PLN"
+   ]
+  },
+  {
+   "primary": "PLAINS",
+   "standard": "PLNS",
+   "variants": [
+    "PLAINS",
+    "PLNS"
+   ]
+  },
+  {
+   "primary": "PLAZA",
+   "standard": "PLZ",
+   "variants": [
+    "PLAZA",
+    "PLZ",
+    "PLZA"
+   ]
+  },
+  {
+   "primary": "POINT",
+   "standard": "PT",
+   "variants": [
+    "POINT",
+    "PT"
+   ]
+  },
+  {
+   "primary": "POINTS",
+   "standard": "PTS",
+   "variants": [
+    "POINTS",
+    "PTS"
+   ]
+  },
+  {
+   "primary": "PORT",
+   "standard": "PRT",
+   "variants": [
+    "PORT",
+    "PRT"
+   ]
+  },
+  {
+   "primary": "PORTS",
+   "standard": "PRTS",
+   "variants": [
+    "PORTS",
+    "PRTS"
+   ]
+  },
+  {
+   "primary": "PRAIRIE",
+   "standard": "PR",
+   "variants": [
+    "PR",
+    "PRAIRIE",
+    "PRR"
+   ]
+  },
+  {
+   "primary": "RADIAL",
+   "standard": "RADL",
+   "variants": [
+    "RAD",
+    "RADIAL",
+    "RADIEL",
+    "RADL"
+   ]
+  },
+  {
+   "primary": "RAMP",
+   "standard": "RAMP",
+   "variants": [
+    "RAMP"
+   ]
+  },
+  {
+   "primary": "RANCH",
+   "standard": "RNCH",
+   "variants": [
+    "RANCH",
+    "RANCHES",
+    "RNCH",
+    "RNCHS"
+   ]
+  },
+  {
+   "primary": "RAPID",
+   "standard": "RPD",
+   "variants": [
+    "RAPID",
+    "RPD"
+   ]
+  },
+  {
+   "primary": "RAPIDS",
+   "standard": "RPDS",
+   "variants": [
+    "RAPIDS",
+    "RPDS"
+   ]
+  },
+  {
+   "primary": "REST",
+   "standard": "RST",
+   "variants": [
+    "REST",
+    "RST"
+   ]
+  },
+  {
+   "primary": "RIDGE",
+   "standard": "RDG",
+   "variants": [
+    "RDG",
+    "RDGE",
+    "RIDGE"
+   ]
+  },
+  {
+   "primary": "RIDGES",
+   "standard": "RDGS",
+   "variants": [
+    "RDGS",
+    "RIDGES"
+   ]
+  },
+  {
+   "primary": "RIVER",
+   "standard": "RIV",
+   "variants": [
+    "RIV",
+    "RIVER",
+    "RIVR",
+    "RVR"
+   ]
+  },
+  {
+   "primary": "ROAD",
+   "standard": "RD",
+   "variants": [
+    "RD",
+    "ROAD"
+   ]
+  },
+  {
+   "primary": "ROADS",
+   "standard": "RDS",
+   "variants": [
+    "RDS",
+    "ROADS"
+   ]
+  },
+  {
+   "primary": "ROUTE",
+   "standard": "RTE",
+   "variants": [
+    "ROUTE",
+    "RTE"
+   ]
+  },
+  {
+   "primary": "ROW",
+   "standard": "ROW",
+   "variants": [
+    "ROW"
+   ]
+  },
+  {
+   "primary": "RUE",
+   "standard": "RUE",
+   "variants": [
+    "RUE"
+   ]
+  },
+  {
+   "primary": "RUN",
+   "standard": "RUN",
+   "variants": [
+    "RUN"
+   ]
+  },
+  {
+   "primary": "SHOAL",
+   "standard": "SHL",
+   "variants": [
+    "SHL",
+    "SHOAL"
+   ]
+  },
+  {
+   "primary": "SHOALS",
+   "standard": "SHLS",
+   "variants": [
+    "SHLS",
+    "SHOALS"
+   ]
+  },
+  {
+   "primary": "SHORE",
+   "standard": "SHR",
+   "variants": [
+    "SHOAR",
+    "SHORE",
+    "SHR"
+   ]
+  },
+  {
+   "primary": "SHORES",
+   "standard": "SHRS",
+   "variants": [
+    "SHOARS",
+    "SHORES",
+    "SHRS"
+   ]
+  },
+  {
+   "primary": "SKYWAY",
+   "standard": "SKWY",
+   "variants": [
+    "SKWY",
+    "SKYWAY"
+   ]
+  },
+  {
+   "primary": "SPRING",
+   "standard": "SPG",
+   "variants": [
+    "SPG",
+    "SPNG",
+    "SPRING",
+    "SPRNG"
+   ]
+  },
+  {
+   "primary": "SPRINGS",
+   "standard": "SPGS",
+   "variants": [
+    "SPGS",
+    "SPNGS",
+    "SPRINGS",
+    "SPRNGS"
+   ]
+  },
+  {
+   "primary": "SPUR",
+   "standard": "SPUR",
+   "variants": [
+    "SPUR"
+   ]
+  },
+  {
+   "primary": "SPURS",
+   "standard": "SPUR",
+   "variants": [
+    "SPUR",
+    "SPURS"
+   ]
+  },
+  {
+   "primary": "SQUARE",
+   "standard": "SQ",
+   "variants": [
+    "SQ",
+    "SQR",
+    "SQRE",
+    "SQU",
+    "SQUARE"
+   ]
+  },
+  {
+   "primary": "SQUARES",
+   "standard": "SQS",
+   "variants": [
+    "SQRS",
+    "SQS",
+    "SQUARES"
+   ]
+  },
+  {
+   "primary": "STATION",
+   "standard": "STA",
+   "variants": [
+    "STA",
+    "STATION",
+    "STATN",
+    "STN"
+   ]
+  },
+  {
+   "primary": "STRAVENUE",
+   "standard": "STRA",
+   "variants": [
+    "STRA",
+    "STRAV",
+    "STRAVEN",
+    "STRAVENUE",
+    "STRAVN",
+    "STRVN",
+    "STRVNUE"
+   ]
+  },
+  {
+   "primary": "STREAM",
+   "standard": "STRM",
+   "variants": [
+    "STREAM",
+    "STREME",
+    "STRM"
+   ]
+  },
+  {
+   "primary": "STREET",
+   "standard": "ST",
+   "variants": [
+    "ST",
+    "STR",
+    "STREET",
+    "STRT"
+   ]
+  },
+  {
+   "primary": "STREETS",
+   "standard": "STS",
+   "variants": [
+    "STREETS",
+    "STS"
+   ]
+  },
+  {
+   "primary": "SUMMIT",
+   "standard": "SMT",
+   "variants": [
+    "SMT",
+    "SUMIT",
+    "SUMITT",
+    "SUMMIT"
+   ]
+  },
+  {
+   "primary": "TERRACE",
+   "standard": "TER",
+   "variants": [
+    "TER",
+    "TERR",
+    "TERRACE"
+   ]
+  },
+  {
+   "primary": "THROUGHWAY",
+   "standard": "TRWY",
+   "variants": [
+    "THROUGHWAY",
+    "TRWY"
+   ]
+  },
+  {
+   "primary": "TRACE",
+   "standard": "TRCE",
+   "variants": [
+    "TRACE",
+    "TRACES",
+    "TRCE"
+   ]
+  },
+  {
+   "primary": "TRACK",
+   "standard": "TRAK",
+   "variants": [
+    "TRACK",
+    "TRACKS",
+    "TRAK",
+    "TRK",
+    "TRKS"
+   ]
+  },
+  {
+   "primary": "TRAFFICWAY",
+   "standard": "TRFY",
+   "variants": [
+    "TRAFFICWAY",
+    "TRFY"
+   ]
+  },
+  {
+   "primary": "TRAIL",
+   "standard": "TRL",
+   "variants": [
+    "TRAIL",
+    "TRAILS",
+    "TRL",
+    "TRLS"
+   ]
+  },
+  {
+   "primary": "TRAILER",
+   "standard": "TRLR",
+   "variants": [
+    "TRAILER",
+    "TRLR",
+    "TRLRS"
+   ]
+  },
+  {
+   "primary": "TUNNEL",
+   "standard": "TUNL",
+   "variants": [
+    "TUNEL",
+    "TUNL",
+    "TUNLS",
+    "TUNNEL",
+    "TUNNELS",
+    "TUNNL"
+   ]
+  },
+  {
+   "primary": "TURNPIKE",
+   "standard": "TPKE",
+   "variants": [
+    "TPKE",
+    "TRNPK",
+    "TURNPIKE",
+    "TURNPK"
+   ]
+  },
+  {
+   "primary": "UNDERPASS",
+   "standard": "UPAS",
+   "variants": [
+    "UNDERPASS",
+    "UPAS"
+   ]
+  },
+  {
+   "primary": "UNION",
+   "standard": "UN",
+   "variants": [
+    "UN",
+    "UNION"
+   ]
+  },
+  {
+   "primary": "UNIONS",
+   "standard": "UNS",
+   "variants": [
+    "UNIONS",
+    "UNS"
+   ]
+  },
+  {
+   "primary": "VALLEY",
+   "standard": "VLY",
+   "variants": [
+    "VALLEY",
+    "VALLY",
+    "VLLY",
+    "VLY"
+   ]
+  },
+  {
+   "primary": "VALLEYS",
+   "standard": "VLYS",
+   "variants": [
+    "VALLEYS",
+    "VLYS"
+   ]
+  },
+  {
+   "primary": "VIADUCT",
+   "standard": "VIA",
+   "variants": [
+    "VDCT",
+    "VIA",
+    "VIADCT",
+    "VIADUCT"
+   ]
+  },
+  {
+   "primary": "VIEW",
+   "standard": "VW",
+   "variants": [
+    "VIEW",
+    "VW"
+   ]
+  },
+  {
+   "primary": "VIEWS",
+   "standard": "VWS",
+   "variants": [
+    "VIEWS",
+    "VWS"
+   ]
+  },
+  {
+   "primary": "VILLAGE",
+   "standard": "VLG",
+   "variants": [
+    "VILL",
+    "VILLAG",
+    "VILLAGE",
+    "VILLG",
+    "VILLIAGE",
+    "VLG"
+   ]
+  },
+  {
+   "primary": "VILLAGES",
+   "standard": "VLGS",
+   "variants": [
+    "VILLAGES",
+    "VLGS"
+   ]
+  },
+  {
+   "primary": "VILLE",
+   "standard": "VL",
+   "variants": [
+    "VILLE",
+    "VL"
+   ]
+  },
+  {
+   "primary": "VISTA",
+   "standard": "VIS",
+   "variants": [
+    "VIS",
+    "VIST",
+    "VISTA",
+    "VST",
+    "VSTA"
+   ]
+  },
+  {
+   "primary": "WALK",
+   "standard": "WALK",
+   "variants": [
+    "WALK"
+   ]
+  },
+  {
+   "primary": "WALKS",
+   "standard": "WALK",
+   "variants": [
+    "WALK",
+    "WALKS"
+   ]
+  },
+  {
+   "primary": "WALL",
+   "standard": "WALL",
+   "variants": [
+    "WALL"
+   ]
+  },
+  {
+   "primary": "WAY",
+   "standard": "WAY",
+   "variants": [
+    "WAY",
+    "WY"
+   ]
+  },
+  {
+   "primary": "WAYS",
+   "standard": "WAYS",
+   "variants": [
+    "WAYS"
+   ]
+  },
+  {
+   "primary": "WELL",
+   "standard": "WL",
+   "variants": [
+    "WELL",
+    "WL"
+   ]
+  },
+  {
+   "primary": "WELLS",
+   "standard": "WLS",
+   "variants": [
+    "WELLS",
+    "WLS"
+   ]
+  }
+ ]
+}

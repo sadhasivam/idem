@@ -1,0 +1,37 @@
+{
+ "source": "USPS Publication 28 - Postal Addressing Standards, October 2024 (PSN 7610-03-000-3688), Appendix B (Geographic Directional)",
+ "entries": [
+  {
+   "name": "NORTH",
+   "abbreviation": "N"
+  },
+  {
+   "name": "EAST",
+   "abbreviation": "E"
+  },
+  {
+   "name": "SOUTH",
+   "abbreviation": "S"
+  },
+  {
+   "name": "WEST",
+   "abbreviation": "W"
+  },
+  {
+   "name": "NORTHEAST",
+   "abbreviation": "NE"
+  },
+  {
+   "name": "SOUTHEAST",
+   "abbreviation": "SE"
+  },
+  {
+   "name": "NORTHWEST",
+   "abbreviation": "NW"
+  },
+  {
+   "name": "SOUTHWEST",
+   "abbreviation": "SW"
+  }
+ ]
+}

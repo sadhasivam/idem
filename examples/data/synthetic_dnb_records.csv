@@ -1,0 +1,7 @@
+record_type,record_id,company,street1,street2,city,state,zip,country
+shipper,000123,"Acme Widgets, Inc.",500 Market Street,Suite 200,Philadelphia,PA,19103,US
+shipper_shipment,000123,"Acme Widgets, Inc.",9 Dock Road,,Camden,NJ,08102,US
+recipient,R-0009,Globex Corporation,77 Harbor Rd,,Portland,ME,04101,US
+unknown_recipient,S-0001,,77 Harbor Rd,,Portland,ME,04101,US
+unknown_recipient,S-0002,,RR 2 Box 152,,Ames,IA,50010,US
+unknown_recipient,S-0003,,1 Rue de Rivoli,,Paris,,75001,FR

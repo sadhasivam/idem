@@ -1,0 +1,126 @@
+{
+ "source": "USPS Publication 28 - Postal Addressing Standards, October 2024 (PSN 7610-03-000-3688), Appendix C2",
+ "note": "Names are reproduced as published (e.g. 'HANGER'). '#' is handled separately by the parser.",
+ "entries": [
+  {
+   "name": "APARTMENT",
+   "abbreviation": "APT",
+   "requires_identifier": true
+  },
+  {
+   "name": "BASEMENT",
+   "abbreviation": "BSMT",
+   "requires_identifier": false
+  },
+  {
+   "name": "BUILDING",
+   "abbreviation": "BLDG",
+   "requires_identifier": true
+  },
+  {
+   "name": "DEPARTMENT",
+   "abbreviation": "DEPT",
+   "requires_identifier": true
+  },
+  {
+   "name": "FLOOR",
+   "abbreviation": "FL",
+   "requires_identifier": true
+  },
+  {
+   "name": "FRONT",
+   "abbreviation": "FRNT",
+   "requires_identifier": false
+  },
+  {
+   "name": "HANGER",
+   "abbreviation": "HNGR",
+   "requires_identifier": true
+  },
+  {
+   "name": "KEY",
+   "abbreviation": "KEY",
+   "requires_identifier": true
+  },
+  {
+   "name": "LOBBY",
+   "abbreviation": "LBBY",
+   "requires_identifier": false
+  },
+  {
+   "name": "LOT",
+   "abbreviation": "LOT",
+   "requires_identifier": true
+  },
+  {
+   "name": "LOWER",
+   "abbreviation": "LOWR",
+   "requires_identifier": false
+  },
+  {
+   "name": "OFFICE",
+   "abbreviation": "OFC",
+   "requires_identifier": false
+  },
+  {
+   "name": "PENTHOUSE",
+   "abbreviation": "PH",
+   "requires_identifier": false
+  },
+  {
+   "name": "PIER",
+   "abbreviation": "PIER",
+   "requires_identifier": true
+  },
+  {
+   "name": "REAR",
+   "abbreviation": "REAR",
+   "requires_identifier": false
+  },
+  {
+   "name": "ROOM",
+   "abbreviation": "RM",
+   "requires_identifier": true
+  },
+  {
+   "name": "SIDE",
+   "abbreviation": "SIDE",
+   "requires_identifier": false
+  },
+  {
+   "name": "SLIP",
+   "abbreviation": "SLIP",
+   "requires_identifier": true
+  },
+  {
+   "name": "SPACE",
+   "abbreviation": "SPC",
+   "requires_identifier": true
+  },
+  {
+   "name": "STOP",
+   "abbreviation": "STOP",
+   "requires_identifier": true
+  },
+  {
+   "name": "SUITE",
+   "abbreviation": "STE",
+   "requires_identifier": true
+  },
+  {
+   "name": "TRAILER",
+   "abbreviation": "TRLR",
+   "requires_identifier": true
+  },
+  {
+   "name": "UNIT",
+   "abbreviation": "UNIT",
+   "requires_identifier": true
+  },
+  {
+   "name": "UPPER",
+   "abbreviation": "UPPR",
+   "requires_identifier": false
+  }
+ ]
+}

@@ -1,0 +1,257 @@
+"""Weighted-similarity matching (0.3). Model version ``weighted-similarity/1``.
+
+score = Σ wᵢ·sᵢ / D over compared fields, where sᵢ ∈ [0, 1] comes from a registered
+similarity algorithm and D (the *effective denominator*) depends on the missing policy:
+
+* ``renormalize`` - fields missing on either side are skipped; D = Σ weights of compared
+  fields. If D / Σ all weights < ``min_weight_fraction`` -> INSUFFICIENT_EVIDENCE.
+* ``penalize``    - a missing field contributes sᵢ = 0; D = Σ all weights.
+* ``abstain``     - any missing field -> INSUFFICIENT_EVIDENCE.
+
+The score is a weighted similarity, **not** a match weight or calibrated probability.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+import unicodedata
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Any, Literal
+
+from idem.algorithms import REGISTRY, AlgorithmRegistry, ConfiguredAlgorithm
+from idem.blocking import CandidateGenerator, CandidateSet
+from idem.blocking.rules import BlockingRule
+from idem.contracts.linkage import CandidatePair, Record, RecordKey
+from idem.errors import ConfigurationError, InputValueError
+from idem.text.normalize import collapse_whitespace, fold_diacritics
+
+MODEL_VERSION = "weighted-similarity/1"
+MissingPolicy = Literal["renormalize", "penalize", "abstain"]
+Preprocess = Literal["none", "casefold", "casefold_fold_diacritics"]
+
+
+def preprocess(value: str, mode: Preprocess) -> str:
+    if mode == "none":
+        return value
+    value = collapse_whitespace(unicodedata.normalize("NFC", value)).casefold()
+    return fold_diacritics(value) if mode == "casefold_fold_diacritics" else value
+
+
+@dataclass(frozen=True, slots=True)
+class FieldComparison:
+    field: str
+    algorithm: str
+    weight: float = 1.0
+    params: Mapping[str, Any] = dataclasses.field(default_factory=dict)
+    right_field: str | None = None
+    preprocess: Preprocess = "casefold"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.field, str) or not self.field:
+            raise ConfigurationError("FieldComparison.field must be a non-empty str")
+        if (
+            isinstance(self.weight, bool)
+            or not isinstance(self.weight, (int, float))
+            or not math.isfinite(self.weight)
+            or self.weight <= 0
+        ):
+            raise ConfigurationError(f"weight for {self.field!r} must be a finite number > 0")
+        if self.preprocess not in ("none", "casefold", "casefold_fold_diacritics"):
+            raise ConfigurationError("invalid preprocess mode")
+        object.__setattr__(self, "params", MappingProxyType(dict(self.params)))
+
+
+@dataclass(frozen=True, slots=True)
+class FieldContribution:
+    field: str
+    algorithm: str
+    algorithm_version: str
+    params: Mapping[str, Any]
+    weight: float
+    similarity: float | None
+    contribution: float
+    missing: Literal["left", "right", "both"] | None
+
+
+@dataclass(frozen=True, slots=True)
+class PairScore:
+    left: RecordKey
+    right: RecordKey
+    score: float | None
+    status: Literal["SCORED", "INSUFFICIENT_EVIDENCE"]
+    contributions: tuple[FieldContribution, ...]
+    effective_denominator: float
+    score_type: str = "weighted_similarity"
+    model_version: str = MODEL_VERSION
+    rules: tuple[str, ...] = ()
+
+    def sort_key(self) -> tuple[float, RecordKey, RecordKey]:
+        return (-(self.score if self.score is not None else -1.0), self.left, self.right)
+
+
+class Matcher:
+    def __init__(
+        self,
+        comparisons: Sequence[FieldComparison],
+        *,
+        missing_policy: MissingPolicy = "renormalize",
+        min_weight_fraction: float = 0.5,
+        registry: AlgorithmRegistry | None = None,
+    ) -> None:
+        if not comparisons:
+            raise ConfigurationError("at least one FieldComparison is required")
+        if missing_policy not in ("renormalize", "penalize", "abstain"):
+            raise ConfigurationError("missing_policy must be renormalize, penalize or abstain")
+        if not 0.0 <= min_weight_fraction <= 1.0:
+            raise ConfigurationError("min_weight_fraction must be in [0, 1]")
+        registry = registry or REGISTRY
+        self._configured: list[tuple[FieldComparison, ConfiguredAlgorithm]] = []
+        for comparison in comparisons:
+            try:
+                algorithm = registry.create(comparison.algorithm, **dict(comparison.params))
+            except KeyError as exc:
+                raise ConfigurationError(str(exc)) from None
+            if not algorithm.spec.is_pairwise_similarity:
+                raise ConfigurationError(
+                    f"{algorithm.spec.id} is not a [0, 1] pairwise similarity; "
+                    "distances and encoders "
+                    "cannot be weighted directly"
+                )
+            self._configured.append((comparison, algorithm))
+        self.comparisons = tuple(comparisons)
+        self.missing_policy = missing_policy
+        self.min_weight_fraction = min_weight_fraction
+        self.total_weight = float(sum(c.weight for c in comparisons))
+
+    def compare_pair(
+        self, left: Record, right: Record, *, rules: tuple[str, ...] = ()
+    ) -> PairScore:
+        contributions = []
+        numerator = 0.0
+        denominator = 0.0
+        insufficient = False
+        for comparison, algorithm in self._configured:
+            lv = left.get(comparison.field)
+            rv = right.get(comparison.right_field or comparison.field)
+            missing: Literal["left", "right", "both"] | None = (
+                "both"
+                if lv is None and rv is None
+                else "left"
+                if lv is None
+                else "right"
+                if rv is None
+                else None
+            )
+            sim: float | None = None
+            if missing is None:
+                assert lv is not None
+                assert rv is not None
+                sim = float(
+                    algorithm(
+                        preprocess(lv, comparison.preprocess), preprocess(rv, comparison.preprocess)
+                    )
+                )
+                denominator += comparison.weight
+                numerator += comparison.weight * sim
+            elif self.missing_policy == "penalize":
+                denominator += comparison.weight
+            elif self.missing_policy == "abstain":
+                insufficient = True
+            contributions.append(
+                FieldContribution(
+                    comparison.field,
+                    algorithm.spec.id,
+                    algorithm.spec.version,
+                    algorithm.params,
+                    comparison.weight,
+                    sim,
+                    (comparison.weight * sim) if sim is not None else 0.0,
+                    missing,
+                )
+            )
+        if (
+            self.missing_policy == "renormalize"
+            and denominator / self.total_weight < self.min_weight_fraction
+        ):
+            insufficient = True
+        if insufficient or denominator == 0:
+            return PairScore(
+                left.key,
+                right.key,
+                None,
+                "INSUFFICIENT_EVIDENCE",
+                tuple(contributions),
+                denominator,
+                rules=rules,
+            )
+        return PairScore(
+            left.key,
+            right.key,
+            numerator / denominator,
+            "SCORED",
+            tuple(contributions),
+            denominator,
+            rules=rules,
+        )
+
+    def score(
+        self, candidates: Iterable[CandidatePair], records: Mapping[RecordKey, Record]
+    ) -> list[PairScore]:
+        """Score candidate pairs; output sorted by score desc, then left key, then right key."""
+        out = []
+        for pair in candidates:
+            try:
+                left, right = records[pair.left], records[pair.right]
+            except KeyError as exc:
+                raise InputValueError(
+                    f"candidate refers to unknown record {exc.args[0]!s}"
+                ) from None
+            out.append(self.compare_pair(left, right, rules=pair.rules))
+        out.sort(key=PairScore.sort_key)
+        return out
+
+    def match(
+        self,
+        left: Sequence[Record],
+        right: Sequence[Record] | None = None,
+        *,
+        blocking: Sequence[BlockingRule] | CandidateGenerator,
+        threshold: float | None = None,
+        top_k: int | None = None,
+    ) -> MatchResult:
+        generator = (
+            blocking if isinstance(blocking, CandidateGenerator) else CandidateGenerator(blocking)
+        )
+        candidates = generator.generate(left, right)
+        records = {r.key: r for r in [*left, *(right or [])]}
+        scores = self.score(candidates, records)
+        if threshold is not None:
+            scores = [s for s in scores if s.score is not None and s.score >= threshold]
+        if top_k is not None:
+            scores = top_k_per_left(scores, top_k)
+        return MatchResult(candidates, scores)
+
+
+@dataclass
+class MatchResult:
+    candidates: CandidateSet
+    scores: list[PairScore]
+
+
+def top_k_per_left(scores: Sequence[PairScore], k: int) -> list[PairScore]:
+    """Keep the ``k`` best scored pairs per left record; ties broken by right key.
+
+    Unscored pairs are dropped.
+    """
+    if k < 1:
+        raise ConfigurationError("k must be >= 1")
+    kept: dict[RecordKey, int] = {}
+    out = []
+    for s in sorted((s for s in scores if s.score is not None), key=PairScore.sort_key):
+        if kept.get(s.left, 0) < k:
+            kept[s.left] = kept.get(s.left, 0) + 1
+            out.append(s)
+    return out

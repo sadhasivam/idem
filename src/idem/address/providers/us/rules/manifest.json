@@ -1,0 +1,20 @@
+{
+ "rules_id": "idem.us.pub28",
+ "rules_version": "2024.10-r1",
+ "source": "USPS Publication 28 - Postal Addressing Standards, October 2024 (PSN 7610-03-000-3688)",
+ "source_url": "https://pe.usps.com/text/pub28/welcome.htm",
+ "tables": {
+  "states.json": "Appendix B - Two-Letter State and Possession Abbreviations (https://pe.usps.com/text/pub28/28apb.htm)",
+  "directionals.json": "Appendix B - Geographic Directional Abbreviations (https://pe.usps.com/text/pub28/28apb.htm)",
+  "street_suffixes.json": "Appendix C1 - Street Suffix Abbreviations (https://pe.usps.com/text/pub28/28apc_002.htm)",
+  "unit_designators.json": "Appendix C2 - Secondary Unit Designators (https://pe.usps.com/text/pub28/28apc_003.htm)"
+ },
+ "retrieved": "2026-12-10",
+ "generator": "tools/build_us_rules.py",
+ "modifications": [
+  "Upper-cased and whitespace-collapsed names.",
+  "State categories (state, federal_district, territory, freely_associated_state, military) assigned by IDEM, not by USPS.",
+  "A published standard suffix abbreviation always maps to itself; conflicts are listed in street_suffixes.json 'conflicts_resolved'."
+ ],
+ "redistribution_note": "Abbreviation tables transcribed from a public USPS publication. Not a USPS product, not CASS-certified, and not an address verification source. Confirm redistribution terms with legal before external distribution."
+}

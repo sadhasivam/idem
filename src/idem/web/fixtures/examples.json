@@ -1,0 +1,34 @@
+{
+ "note": "Synthetic examples only. No real persons or businesses.",
+ "address": {
+  "directionals": {"label": "Directionals + apartment", "mode": "lines", "address_lines": "123 North Main Street, Apartment 4B", "locality": "Philadelphia", "administrative_area": "Pennsylvania", "postal_code": "19103", "country_code": "US"},
+  "unit_difference": {"label": "Unit identifier preserved", "mode": "lines", "address_lines": "500 Market Street Suite 200", "locality": "Philadelphia", "administrative_area": "PA", "postal_code": "19103-1234", "country_code": "US"},
+  "po_box": {"label": "PO box with leading zeros", "mode": "lines", "address_lines": "P.O. Box 0012", "locality": "Boston", "administrative_area": "MA", "postal_code": "02108", "country_code": "US"},
+  "saint_street": {"label": "Ambiguous ST (Saint vs Street)", "mode": "lines", "address_lines": "200 St. John St.", "locality": "St. Louis", "administrative_area": "MO", "postal_code": "631011234", "country_code": "US"},
+  "structured": {"label": "Structured fields", "mode": "structured", "premise": "77", "thoroughfare": "Harbor Road", "sub_premise": "Unit 7", "locality": "Portland", "administrative_area": "ME", "postal_code": "04101", "country_code": "US"},
+  "conflict": {"label": "Conflicting structured fields", "mode": "both", "address_lines": "124 Main St", "premise": "123", "thoroughfare": "Main St", "locality": "Philadelphia", "administrative_area": "PA", "postal_code": "19103", "country_code": "US"},
+  "rural_route": {"label": "Rural route (unsupported, flagged)", "mode": "lines", "address_lines": "RR 2 Box 152", "locality": "Ames", "administrative_area": "IA", "postal_code": "50010", "country_code": "US"},
+  "unsupported_country": {"label": "Unsupported country (FR)", "mode": "lines", "address_lines": "1 Rue de Rivoli", "locality": "Paris", "administrative_area": "", "postal_code": "75001", "country_code": "FR"},
+  "missing_country": {"label": "Missing country", "mode": "lines", "address_lines": "1 Main St", "locality": "Philadelphia", "administrative_area": "PA", "postal_code": "19103", "country_code": ""}
+ },
+ "text": {
+  "nfd_accent": {"label": "Decomposed accent (NFD input)", "text": "Café Não"},
+  "compat": {"label": "Ligature + full-width (lossy NFKC)", "text": "ﬁnance ＡＣＭＥ ²"},
+  "invisible": {"label": "Zero-width + control characters", "text": "ACME​ CORP\tINC  "},
+  "german": {"label": "Casefold ß", "text": "Straße GROSS"}
+ },
+ "organization": {
+  "inc": {"label": "Comma + period suffix", "name": "Acme Widgets, Inc."},
+  "initialism": {"label": "Initialism", "name": "A.B.C. Logistics L.L.C."},
+  "ampersand": {"label": "Ampersand preserved", "name": "Johnson & Johnson Holdings"},
+  "corporation": {"label": "Long legal form", "name": "Globex Corporation"},
+  "unicode": {"label": "Unicode name", "name": "Café Ñandú S.A."}
+ },
+ "canonical": {
+  "customer_case": {"label": "Customer IDs differ only by case", "a": {"token_type": "customer", "namespace": "stripe.customer", "customer_id": "C00123"}, "b": {"token_type": "customer", "namespace": "stripe.customer", "customer_id": "c00123"}},
+  "leading_zero": {"label": "Leading zeros are significant", "a": {"token_type": "source_record", "namespace": "dnb.phase2", "source_namespace": "fedex.shipper", "source_record_id": "0042"}, "b": {"token_type": "source_record", "namespace": "dnb.phase2", "source_namespace": "fedex.shipper", "source_record_id": "42"}},
+  "missing_vs_null": {"label": "Missing vs null address field", "a": {"token_type": "address", "namespace": "dnb.phase2", "address": {"address_lines": ["123 North Main Street, Apartment 4B"], "locality": "Philadelphia", "administrative_area": "PA", "postal_code": "19103", "country_code": "US"}}, "b": {"token_type": "address", "namespace": "dnb.phase2", "address": {"address_lines": ["123 N Main St", "Apt 4B"], "locality": "Philadelphia", "administrative_area": "pa", "postal_code": "19103", "country_code": "US", "sub_premise": null}}},
+  "unicode": {"label": "Unicode NFC vs NFD identifier", "a": {"token_type": "customer", "namespace": "stripe.customer", "customer_id": "José-01"}, "b": {"token_type": "customer", "namespace": "stripe.customer", "customer_id": "José-01"}},
+  "whitespace": {"label": "Rejected: surrounding whitespace", "a": {"token_type": "customer", "namespace": "stripe.customer", "customer_id": "C00123"}, "b": {"token_type": "customer", "namespace": "stripe.customer", "customer_id": " C00123"}}
+ }
+}

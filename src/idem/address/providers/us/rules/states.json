@@ -1,0 +1,315 @@
+{
+ "source": "USPS Publication 28 - Postal Addressing Standards, October 2024 (PSN 7610-03-000-3688), Appendix B",
+ "entries": [
+  {
+   "code": "AA",
+   "name": "ARMED FORCES AMERICAS (EXCEPT CANADA)",
+   "category": "military"
+  },
+  {
+   "code": "AE",
+   "name": "ARMED FORCES EUROPE, THE MIDDLE EAST, AND CANADA",
+   "category": "military"
+  },
+  {
+   "code": "AK",
+   "name": "ALASKA",
+   "category": "state"
+  },
+  {
+   "code": "AL",
+   "name": "ALABAMA",
+   "category": "state"
+  },
+  {
+   "code": "AP",
+   "name": "ARMED FORCES PACIFIC",
+   "category": "military"
+  },
+  {
+   "code": "AR",
+   "name": "ARKANSAS",
+   "category": "state"
+  },
+  {
+   "code": "AS",
+   "name": "AMERICAN SAMOA",
+   "category": "territory"
+  },
+  {
+   "code": "AZ",
+   "name": "ARIZONA",
+   "category": "state"
+  },
+  {
+   "code": "CA",
+   "name": "CALIFORNIA",
+   "category": "state"
+  },
+  {
+   "code": "CO",
+   "name": "COLORADO",
+   "category": "state"
+  },
+  {
+   "code": "CT",
+   "name": "CONNECTICUT",
+   "category": "state"
+  },
+  {
+   "code": "DC",
+   "name": "DISTRICT OF COLUMBIA",
+   "category": "federal_district"
+  },
+  {
+   "code": "DE",
+   "name": "DELAWARE",
+   "category": "state"
+  },
+  {
+   "code": "FL",
+   "name": "FLORIDA",
+   "category": "state"
+  },
+  {
+   "code": "FM",
+   "name": "FEDERATED STATES OF MICRONESIA",
+   "category": "freely_associated_state"
+  },
+  {
+   "code": "GA",
+   "name": "GEORGIA",
+   "category": "state"
+  },
+  {
+   "code": "GU",
+   "name": "GUAM",
+   "category": "territory"
+  },
+  {
+   "code": "HI",
+   "name": "HAWAII",
+   "category": "state"
+  },
+  {
+   "code": "IA",
+   "name": "IOWA",
+   "category": "state"
+  },
+  {
+   "code": "ID",
+   "name": "IDAHO",
+   "category": "state"
+  },
+  {
+   "code": "IL",
+   "name": "ILLINOIS",
+   "category": "state"
+  },
+  {
+   "code": "IN",
+   "name": "INDIANA",
+   "category": "state"
+  },
+  {
+   "code": "KS",
+   "name": "KANSAS",
+   "category": "state"
+  },
+  {
+   "code": "KY",
+   "name": "KENTUCKY",
+   "category": "state"
+  },
+  {
+   "code": "LA",
+   "name": "LOUISIANA",
+   "category": "state"
+  },
+  {
+   "code": "MA",
+   "name": "MASSACHUSETTS",
+   "category": "state"
+  },
+  {
+   "code": "MD",
+   "name": "MARYLAND",
+   "category": "state"
+  },
+  {
+   "code": "ME",
+   "name": "MAINE",
+   "category": "state"
+  },
+  {
+   "code": "MH",
+   "name": "MARSHALL ISLANDS",
+   "category": "freely_associated_state"
+  },
+  {
+   "code": "MI",
+   "name": "MICHIGAN",
+   "category": "state"
+  },
+  {
+   "code": "MN",
+   "name": "MINNESOTA",
+   "category": "state"
+  },
+  {
+   "code": "MO",
+   "name": "MISSOURI",
+   "category": "state"
+  },
+  {
+   "code": "MP",
+   "name": "NORTHERN MARIANA ISLANDS",
+   "category": "territory"
+  },
+  {
+   "code": "MS",
+   "name": "MISSISSIPPI",
+   "category": "state"
+  },
+  {
+   "code": "MT",
+   "name": "MONTANA",
+   "category": "state"
+  },
+  {
+   "code": "NC",
+   "name": "NORTH CAROLINA",
+   "category": "state"
+  },
+  {
+   "code": "ND",
+   "name": "NORTH DAKOTA",
+   "category": "state"
+  },
+  {
+   "code": "NE",
+   "name": "NEBRASKA",
+   "category": "state"
+  },
+  {
+   "code": "NH",
+   "name": "NEW HAMPSHIRE",
+   "category": "state"
+  },
+  {
+   "code": "NJ",
+   "name": "NEW JERSEY",
+   "category": "state"
+  },
+  {
+   "code": "NM",
+   "name": "NEW MEXICO",
+   "category": "state"
+  },
+  {
+   "code": "NV",
+   "name": "NEVADA",
+   "category": "state"
+  },
+  {
+   "code": "NY",
+   "name": "NEW YORK",
+   "category": "state"
+  },
+  {
+   "code": "OH",
+   "name": "OHIO",
+   "category": "state"
+  },
+  {
+   "code": "OK",
+   "name": "OKLAHOMA",
+   "category": "state"
+  },
+  {
+   "code": "OR",
+   "name": "OREGON",
+   "category": "state"
+  },
+  {
+   "code": "PA",
+   "name": "PENNSYLVANIA",
+   "category": "state"
+  },
+  {
+   "code": "PR",
+   "name": "PUERTO RICO",
+   "category": "territory"
+  },
+  {
+   "code": "PW",
+   "name": "PALAU",
+   "category": "freely_associated_state"
+  },
+  {
+   "code": "RI",
+   "name": "RHODE ISLAND",
+   "category": "state"
+  },
+  {
+   "code": "SC",
+   "name": "SOUTH CAROLINA",
+   "category": "state"
+  },
+  {
+   "code": "SD",
+   "name": "SOUTH DAKOTA",
+   "category": "state"
+  },
+  {
+   "code": "TN",
+   "name": "TENNESSEE",
+   "category": "state"
+  },
+  {
+   "code": "TX",
+   "name": "TEXAS",
+   "category": "state"
+  },
+  {
+   "code": "UT",
+   "name": "UTAH",
+   "category": "state"
+  },
+  {
+   "code": "VA",
+   "name": "VIRGINIA",
+   "category": "state"
+  },
+  {
+   "code": "VI",
+   "name": "VIRGIN ISLANDS",
+   "category": "territory"
+  },
+  {
+   "code": "VT",
+   "name": "VERMONT",
+   "category": "state"
+  },
+  {
+   "code": "WA",
+   "name": "WASHINGTON",
+   "category": "state"
+  },
+  {
+   "code": "WI",
+   "name": "WISCONSIN",
+   "category": "state"
+  },
+  {
+   "code": "WV",
+   "name": "WEST VIRGINIA",
+   "category": "state"
+  },
+  {
+   "code": "WY",
+   "name": "WYOMING",
+   "category": "state"
+  }
+ ]
+}
