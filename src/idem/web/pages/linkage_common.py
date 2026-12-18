@@ -101,9 +101,9 @@ def rule_editor(state: dict[str, Any]) -> None:
                         ).classes("w-28")
                     if rule["type"] == "phonetic":
                         rule.setdefault("encoder", "soundex")
-                        ui.select(["soundex", "metaphone"], label="Encoder").bind_value(
-                            rule, "encoder"
-                        ).props("dense outlined").classes("w-36")
+                        ui.select(
+                            ["soundex", "metaphone", "nysiis", "double_metaphone"], label="Encoder"
+                        ).bind_value(rule, "encoder").props("dense outlined").classes("w-36")
                     if rule["type"] == "sorted_neighborhood":
                         rule.setdefault("window", 3)
                         ui.number("Window", min=2, max=20).bind_value(rule, "window").props(

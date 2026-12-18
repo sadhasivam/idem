@@ -1,6 +1,8 @@
 # Feature backlog with acceptance criteria
 
-> Status (idem 0.3.0): all 0.2 and 0.3 items below are delivered. Of the 0.5 items, union-find,
+> Status (idem 0.4.0): all 0.2 and 0.3 items below are delivered, and the 0.4 P0 and P1 scope
+> (see `docs/probabilistic.md`) is delivered. The remaining 0.4 items are listed in the roadmap matrix.
+> Status (idem 0.3.0, historical): all 0.2 and 0.3 items below are delivered. Of the 0.5 items, union-find,
 > connected components, constrained single/complete/average linkage, must-link/cannot-link and
 > Hungarian assignment are delivered early. Remaining open items: 0.1 follow-ups, 0.4, the rest
 > of 0.5 (dendrogram output, general maximum weight matching) and 0.6. The live status is

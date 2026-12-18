@@ -72,7 +72,11 @@ async def test_planned_capabilities_labelled_and_catalog() -> None:
         table = user.find(marker="catalog-table").elements.pop()
         status = {row["name"]: row["status"] for row in table.rows}
         assert status["Jaro–Winkler"] == "implemented"
-        assert status["Fellegi–Sunter"] == "planned"
+        assert (
+            status["Fellegi–Sunter posterior (explicit parameters, JSON artifacts)"]
+            == "implemented"
+        )
+        assert status["Bayesian record linkage"] == "planned"
 
 
 async def test_linkage_pages_run() -> None:

@@ -1,10 +1,10 @@
 # Algorithm specifications (registry)
 
-Generated from `idem.algorithms` (idem 0.3.0). Every entry is implemented, tested and registered; planned algorithms are listed in `docs/roadmap-matrix.md` and are not registered.
+Generated from `idem.algorithms` (idem 0.4.0). Every entry is implemented and tested. Entries marked *fitted* are metadata for corpus models you fit yourself (for example `idem.similarity.TfidfModel`) and cannot be created from the registry. Planned algorithms are listed in `docs/roadmap-matrix.md` and are not registered.
 
 Conventions: Unicode code points (not graphemes); `None` inputs are rejected (callers choose a missing-value policy); similarities are in [0, 1] and are never match probabilities.
 
-## Similarity (19)
+## Similarity (21)
 
 ### Exact — `similarity.exact` v1.0.0
 
@@ -167,6 +167,28 @@ Conventions: Unicode code points (not graphemes); `None` inputs are rejected (ca
 - **Parameters:** `n` (int, default 2, range 1..5) — Gram length.; `pad` (bool, default True) — Pad with boundary markers.
 - **Notes:** Sørensen–Dice over character n-gram multisets.
 
+### Soft TF-IDF (one-to-one alignment) — `similarity.soft_tfidf` v1.0.0
+
+- **Input → output:** str, str → float (similarity ratio); range [0.0, 1.0]; higher_is_more_similar
+- **Symmetric:** True · **Deterministic:** True · **Languages:** any · **Unicode:** code points
+- **Empty input:** no tokens -> 0.0 (no shared evidence) · **Missing:** None is rejected (InputTypeError); callers decide missing-value policy
+- **Complexity:** O(|S|·|T|) token comparisons per pair after fitting · **Backend:** python · **Dependencies:** none · **Suitable for identity/security:** False
+- **Parameters:** `threshold` (float, default 0.9, range 0.0..1.0) — Minimum inner token similarity to align.; `symmetric` (bool, default True) — Average the two directions (fit time).
+- **References:** Cohen, Ravikumar & Fienberg, 2003 (one-to-one variant; see docstring)
+- **Fitted model:** yes (metadata only; not executable from the registry)
+- **Notes:** Fitted corpus model plus an inner token similarity: create it with idem.similarity.SoftTfidf(TfidfModel.fit(...)). Metadata only in the registry.
+
+### TF-IDF cosine — `similarity.tfidf_cosine` v1.0.0
+
+- **Input → output:** str, str → float (similarity ratio); range [0.0, 1.0]; higher_is_more_similar
+- **Symmetric:** True · **Deterministic:** True · **Languages:** any · **Unicode:** code points
+- **Empty input:** no tokens -> 0.0 (no shared evidence) · **Missing:** None is rejected (InputTypeError); callers decide missing-value policy
+- **Complexity:** O(n) per string; fitting O(total tokens) · **Backend:** python · **Dependencies:** none · **Suitable for identity/security:** False
+- **Parameters:** `sublinear_tf` (bool, default False) — Term frequency 1 + log(count) (fit time).; `oov` (enum, default 'max_idf') — Out-of-vocabulary tokens: max_idf (rare) or ignore (fit time).
+- **References:** Salton & Buckley, 1988 (term weighting)
+- **Fitted model:** yes (metadata only; not executable from the registry)
+- **Notes:** Fitted corpus model: create it with idem.similarity.TfidfModel.fit(). Metadata only; it cannot be created from the registry.
+
 ## Distance (4)
 
 ### Hamming distance — `distance.hamming` v1.0.0
@@ -203,7 +225,7 @@ Conventions: Unicode code points (not graphemes); `None` inputs are rejected (ca
 - **Complexity:** O(mn) · **Backend:** python · **Dependencies:** none · **Suitable for identity/security:** False
 - **Notes:** Restricted Damerau–Levenshtein; not a metric.
 
-## Phonetic (2)
+## Phonetic (4)
 
 ### Soundex (American) — `phonetic.soundex` v1.0.0
 
@@ -221,6 +243,25 @@ Conventions: Unicode code points (not graphemes); `None` inputs are rejected (ca
 - **Complexity:** O(n) · **Backend:** python · **Dependencies:** none · **Suitable for identity/security:** False
 - **Parameters:** `max_length` (int, default None, range 1..32) — Truncate code (None = no limit).
 - **References:** L. Philips, 1990
+
+### NYSIIS (original rules) — `phonetic.nysiis` v1.0.0
+
+- **Input → output:** str → str (≤ 6 chars) (code); range —; not_applicable
+- **Symmetric:** True · **Deterministic:** True · **Languages:** en · **Unicode:** ASCII letters only; others ignored
+- **Empty input:** no letters -> '' · **Missing:** None is rejected (InputTypeError); callers decide missing-value policy
+- **Complexity:** O(n) · **Backend:** python · **Dependencies:** none · **Suitable for identity/security:** False
+- **References:** Taft, 1970 (NYSIIS, original rules)
+- **Notes:** Original rules only; modified and 'true' NYSIIS variants are not implemented.
+
+### Double Metaphone — `phonetic.double_metaphone` v1.0.0
+
+- **Input → output:** str → tuple[str, str] (primary, alternate) (code); range —; not_applicable
+- **Symmetric:** True · **Deterministic:** True · **Languages:** en · **Unicode:** ASCII letters only; other characters separate words
+- **Empty input:** no letters -> ('', '') · **Missing:** None is rejected (InputTypeError); callers decide missing-value policy
+- **Complexity:** O(n) · **Backend:** python · **Dependencies:** none · **Suitable for identity/security:** False
+- **Parameters:** `max_length` (int, default 4, range 1..32) — Truncate each code (published default 4).
+- **References:** Lawrence Philips, 2000 (Double Metaphone)
+- **Notes:** English rules plus common German, Slavic, Italian, French and Spanish name patterns. Golden-tested against an independent implementation on 1,124 names (synthetic and common names). The alternate equals the primary when no second pronunciation exists.
 
 ## Text (9)
 

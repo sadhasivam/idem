@@ -289,6 +289,64 @@ SPECS: tuple[AlgorithmSpec, ...] = (
         ),
         notes="Sørensen–Dice over character n-gram multisets.",
     ),
+    AlgorithmSpec(
+        "similarity.soft_tfidf",
+        "Soft TF-IDF (one-to-one alignment)",
+        _V,
+        "similarity",
+        "token",
+        None,
+        input_type="str, str",
+        output_type="float",
+        units="similarity ratio",
+        score_range=(0.0, 1.0),
+        symmetric=True,
+        empty="no tokens -> 0.0 (no shared evidence)",
+        complexity="O(|S|·|T|) token comparisons per pair after fitting",
+        parameters=(
+            Parameter(
+                "threshold", "float", 0.9, "Minimum inner token similarity to align.", 0.0, 1.0
+            ),
+            Parameter("symmetric", "bool", True, "Average the two directions (fit time)."),
+        ),
+        fitted=True,
+        references=("Cohen, Ravikumar & Fienberg, 2003 (one-to-one variant; see docstring)",),
+        notes=(
+            "Fitted corpus model plus an inner token similarity: create it with "
+            "idem.similarity.SoftTfidf(TfidfModel.fit(...)). Metadata only in the registry."
+        ),
+    ),
+    AlgorithmSpec(
+        "similarity.tfidf_cosine",
+        "TF-IDF cosine",
+        _V,
+        "similarity",
+        "token",
+        None,
+        input_type="str, str",
+        output_type="float",
+        units="similarity ratio",
+        score_range=(0.0, 1.0),
+        symmetric=True,
+        empty="no tokens -> 0.0 (no shared evidence)",
+        complexity="O(n) per string; fitting O(total tokens)",
+        parameters=(
+            Parameter("sublinear_tf", "bool", False, "Term frequency 1 + log(count) (fit time)."),
+            Parameter(
+                "oov",
+                "enum",
+                "max_idf",
+                "Out-of-vocabulary tokens: max_idf (rare) or ignore (fit time).",
+                choices=("max_idf", "ignore"),
+            ),
+        ),
+        fitted=True,
+        references=("Salton & Buckley, 1988 (term weighting)",),
+        notes=(
+            "Fitted corpus model: create it with idem.similarity.TfidfModel.fit(). "
+            "Metadata only; it cannot be created from the registry."
+        ),
+    ),
     # --- phonetic ----------------------------------------------------------------------
     AlgorithmSpec(
         "phonetic.soundex",
@@ -328,6 +386,51 @@ SPECS: tuple[AlgorithmSpec, ...] = (
         ),
         complexity="O(n)",
         references=("L. Philips, 1990",),
+    ),
+    AlgorithmSpec(
+        "phonetic.nysiis",
+        "NYSIIS (original rules)",
+        _V,
+        "phonetic",
+        "phonetic",
+        phonetics.nysiis,
+        input_type="str",
+        output_type="str (≤ 6 chars)",
+        units="code",
+        score_range=None,
+        direction="not_applicable",
+        languages=("en",),
+        unicode="ASCII letters only; others ignored",
+        empty="no letters -> ''",
+        complexity="O(n)",
+        references=("Taft, 1970 (NYSIIS, original rules)",),
+        notes="Original rules only; modified and 'true' NYSIIS variants are not implemented.",
+    ),
+    AlgorithmSpec(
+        "phonetic.double_metaphone",
+        "Double Metaphone",
+        _V,
+        "phonetic",
+        "phonetic",
+        phonetics.double_metaphone,
+        input_type="str",
+        output_type="tuple[str, str] (primary, alternate)",
+        units="code",
+        score_range=None,
+        direction="not_applicable",
+        languages=("en",),
+        unicode="ASCII letters only; other characters separate words",
+        empty="no letters -> ('', '')",
+        parameters=(
+            Parameter("max_length", "int", 4, "Truncate each code (published default 4).", 1, 32),
+        ),
+        complexity="O(n)",
+        references=("Lawrence Philips, 2000 (Double Metaphone)",),
+        notes=(
+            "English rules plus common German, Slavic, Italian, French and Spanish name patterns. "
+            "Golden-tested against an independent implementation on 1,124 names (synthetic and "
+            "common names). The alternate equals the primary when no second pronunciation exists."
+        ),
     ),
     # --- text ----------------------------------------------------------------------------
     *(

@@ -5,7 +5,9 @@ from typing import Any
 from nicegui import ui
 
 from idem import algorithms
+from idem.errors import ConfigurationError
 from idem.web import adapters_algorithms as A
+from idem.web import adapters_probabilistic as P
 from idem.web.components.params import parameter_editor
 from idem.web.components.widgets import (
     bar_row,
@@ -220,8 +222,121 @@ def page(session: Session) -> None:
                             )
                         )
 
+    tfidf_section(session)
+
 
 def A_json(result: dict[str, Any]) -> str:
     from idem.web.adapters import to_json
 
     return to_json({k: v for k, v in result.items()})
+
+
+def tfidf_section(session: Session) -> None:
+    """TF-IDF cosine over a fitted corpus (SDK: idem.similarity.TfidfModel)."""
+    state = session.form(
+        "tfidf",
+        {
+            "corpus": P.DEFAULT_CORPUS,
+            "sublinear": False,
+            "oov": "max_idf",
+            "a": "ACME WIDGETS",
+            "b": "ACME GADGETS",
+            "threshold": 0.9,
+        },
+    )
+    out = ui.column().classes("w-full gap-3")
+
+    def fit_and_show() -> None:
+        out.clear()
+        with out:
+            try:
+                model = P.tfidf_fit(
+                    state["corpus"] or "", sublinear=bool(state["sublinear"]), oov=state["oov"]
+                )
+            except ConfigurationError as exc:
+                notice(str(exc), "err")
+                return
+            session.cache["tfidf"] = model
+            cosine = model.cosine(state["a"] or "", state["b"] or "")
+            with panel():
+                section("Cosine")
+                ui.label("—" if cosine == 0.0 and not state["a"] else f"{cosine:.4f}").classes(
+                    "text-3xl idem-mono"
+                ).mark("tfidf-cosine")
+                ui.label(
+                    f"{model.fingerprint} · {model.documents} documents · vocabulary {model.vocabulary_size}"
+                ).classes("idem-muted text-xs idem-mono")
+                ui.label(
+                    "Empty or punctuation-only inputs score 0.0 (no shared evidence). Cosine is a similarity, "
+                    "not a match probability."
+                ).classes("idem-muted text-xs")
+            soft = P.soft_tfidf_view(
+                model, state["a"] or "", state["b"] or "", float(state["threshold"])
+            )
+            with panel():
+                section("Soft TF-IDF (fuzzy token alignment, one-to-one per direction)")
+                ui.label(f"{soft['score']:.4f}").classes("text-2xl idem-mono").mark("soft-score")
+                ui.label(
+                    f"{soft['fingerprint']} · inner token similarity {soft['inner']} · threshold "
+                    f"{float(state['threshold']):.2f}"
+                ).classes("idem-muted text-xs idem-mono")
+                table(
+                    soft["rows"],
+                    [
+                        ("direction", "Direction"),
+                        ("source", "Token"),
+                        ("target", "Aligned to"),
+                        ("inner", "Token similarity"),
+                        ("contribution", "Contribution"),
+                    ],
+                    mark="soft-alignments",
+                    pagination=None,
+                )
+            with ui.row().classes("w-full gap-3 idem-stack-sm items-stretch"):
+                for label, text in (
+                    ("Token weights · A", state["a"]),
+                    ("Token weights · B", state["b"]),
+                ):
+                    with panel().classes("flex-1"):
+                        section(label)
+                        table(
+                            P.tfidf_token_rows(model, text or ""),
+                            [
+                                ("token", "Token"),
+                                ("in_corpus", "In corpus"),
+                                ("df", "Document frequency"),
+                                ("idf", "idf"),
+                                ("weight", "Normalized weight"),
+                            ],
+                            mark="tfidf-tokens",
+                            pagination=None,
+                        )
+
+    with panel():
+        section("TF-IDF cosine (fitted corpus)")
+        ui.textarea("Corpus: one document per line (fit on these lines)").bind_value(
+            state, "corpus"
+        ).props("outlined autogrow").classes("w-full idem-mono").mark("tfidf-corpus")
+        with ui.row().classes("w-full gap-3 items-center idem-stack-sm"):
+            ui.switch("Sublinear tf (1 + log count)").bind_value(state, "sublinear")
+            ui.select(
+                {
+                    "max_idf": "Unseen tokens: maximum idf (rare)",
+                    "ignore": "Unseen tokens: ignored",
+                },
+                label="Out-of-vocabulary policy",
+            ).bind_value(state, "oov").props("outlined dense").classes("w-80")
+        with ui.row().classes("w-full gap-3 items-center idem-stack-sm"):
+            ui.number("Soft threshold", min=0.01, max=1, step=0.01).bind_value(
+                state, "threshold"
+            ).props("dense outlined").classes("w-40")
+            ui.input("Value A").bind_value(state, "a").props("outlined dense").classes(
+                "flex-1 idem-mono"
+            )
+            ui.input("Value B").bind_value(state, "b").props("outlined dense").classes(
+                "flex-1 idem-mono"
+            )
+        ui.button("Fit corpus and compare", icon="calculate", on_click=fit_and_show).props(
+            "unelevated no-caps"
+        ).classes("w-full").mark("tfidf-run")
+    fit_and_show()

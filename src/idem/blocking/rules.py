@@ -13,7 +13,7 @@ from typing import Literal
 
 from idem.contracts.linkage import Record
 from idem.errors import ConfigurationError
-from idem.phonetics import metaphone, soundex
+from idem.phonetics import double_metaphone, metaphone, nysiis, soundex
 from idem.text.normalize import collapse_whitespace
 
 Normalize = Literal["casefold", "none"]
@@ -96,17 +96,20 @@ class PrefixBlock:
         return frozenset({value[: self.length]}) if value else frozenset()
 
 
+PHONETIC_ENCODERS: tuple[str, ...] = ("soundex", "metaphone", "nysiis", "double_metaphone")
+
+
 @dataclass(frozen=True, slots=True)
 class PhoneticBlock:
     """Phonetic code of the first token (English encoders; ASCII letters only)."""
 
     field: str
-    encoder: Literal["soundex", "metaphone"] = "soundex"
+    encoder: Literal["soundex", "metaphone", "nysiis", "double_metaphone"] = "soundex"
 
     def __post_init__(self) -> None:
         _check_field(self.field)
-        if self.encoder not in ("soundex", "metaphone"):
-            raise ConfigurationError("PhoneticBlock.encoder must be 'soundex' or 'metaphone'")
+        if self.encoder not in PHONETIC_ENCODERS:
+            raise ConfigurationError(f"PhoneticBlock.encoder must be one of {PHONETIC_ENCODERS}")
 
     @property
     def rule_id(self) -> str:
@@ -117,7 +120,14 @@ class PhoneticBlock:
         if value is None:
             return frozenset()
         first = value.split()[0]
-        code = soundex(first) if self.encoder == "soundex" else metaphone(first)
+        if self.encoder == "soundex":
+            code = soundex(first)
+        elif self.encoder == "metaphone":
+            code = metaphone(first)
+        elif self.encoder == "nysiis":
+            code = nysiis(first)
+        else:  # double_metaphone: the primary code; the alternate is not used as a key
+            code = double_metaphone(first)[0]
         return frozenset({code}) if code else frozenset()
 
 

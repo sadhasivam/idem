@@ -25,6 +25,7 @@ _GROUPS = {
     "web.md": "Overview",
     "token-spec.md": "Specifications",
     "algorithms.md": "Specifications",
+    "probabilistic.md": "Specifications",
     "rules.md": "Specifications",
     "us-address-rules.md": "Specifications",
     "roadmap-matrix.md": "Planning",

@@ -19,6 +19,8 @@ class NavItem:
     #: SDK release that provides the capability behind this screen.
     sdk_release: str
     sdk_api: str
+    #: Optional sub-heading inside the group (rendered in the sidebar).
+    subgroup: str = ""
 
 
 NAV: tuple[NavItem, ...] = (
@@ -141,6 +143,61 @@ NAV: tuple[NavItem, ...] = (
         "Cluster scored pairs under an explicit policy and explore the graph.",
         "0.5 (subset)",
         "idem.resolution",
+    ),
+    NavItem(
+        "pipeline",
+        "End-to-end demo",
+        "/pipeline",
+        "Linkage",
+        "implemented",
+        "Prepare, block, compare, fit, score, decide and resolve on synthetic data.",
+        "0.4",
+        "idem.probabilistic, idem.resolution.decisions_to_edges",
+        subgroup="Probabilistic matching",
+    ),
+    NavItem(
+        "comparison",
+        "Comparison levels",
+        "/comparison",
+        "Linkage",
+        "implemented",
+        "Ordered comparison levels per field, inline validation and evidence for a pair.",
+        "0.4",
+        "idem.comparison",
+        subgroup="Probabilistic matching",
+    ),
+    NavItem(
+        "model",
+        "Model & EM",
+        "/model",
+        "Linkage",
+        "implemented",
+        "Manual parameters, labelled estimation and bounded, cancellable EM with safe export.",
+        "0.4",
+        "idem.probabilistic",
+        subgroup="Probabilistic matching",
+    ),
+    NavItem(
+        "inspector",
+        "Match inspector",
+        "/inspector",
+        "Linkage",
+        "implemented",
+        "Posterior, match weight and similarity for one pair, with a waterfall in bits.",
+        "0.4",
+        "idem.probabilistic.FellegiSunterModel.score",
+        subgroup="Probabilistic matching",
+    ),
+    NavItem(
+        "evaluation",
+        "Evaluation",
+        "/evaluation",
+        "Linkage",
+        "implemented",
+        "Entity-disjoint held-out evaluation, calibration and a live threshold simulator.",
+        "0.4",
+        "idem.evaluation",
+        subgroup="Probabilistic matching",
     ),
     NavItem(
         "benchmarks",

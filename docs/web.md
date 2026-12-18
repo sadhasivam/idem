@@ -34,9 +34,11 @@ idem/web/
   adapters.py            preparation, identity, catalog, benchmark adapters (pure Python)
   adapters_algorithms.py registry / similarity / phonetics adapters (pure Python)
   adapters_linkage.py    blocking / matching / resolution adapters (pure Python)
+  adapters_probabilistic.py  comparison, Fellegi–Sunter, EM, evaluation, pipeline, TF-IDF adapters (0.4)
   docs_catalog.py        developer docs index for /docs (bundled docs or repo docs/; path-safe)
   components/            shell, widgets (tables, panels, code/JSON, diff, bars), params editor
-  pages/                 one module per screen
+  pages/                 one module per screen (probabilistic: comparison, model, inspector,
+                         evaluation, pipeline; shared state in probabilistic_common.py)
   fixtures/              synthetic examples + linkage datasets (tools/build_lab_fixtures.py)
   assets/                favicon
 ```
@@ -67,11 +69,16 @@ idem/web/
 | Canonicalization | `idem.identity.*_payload` (schema 1), byte comparison | 0.1 | Implemented |
 | Opaque ID | `Tokenizer` with session-only synthetic key | 0.1 | Implemented |
 | Similarity | `idem.algorithms` registry, similarity and distance functions | 0.2 | Implemented |
-| Phonetics | Soundex, Metaphone (English) | 0.2 | Implemented (alternate codes planned 0.4) |
+| Phonetics | Soundex, Metaphone, NYSIIS, Double Metaphone (English; primary and alternate codes) | 0.2 / 0.4 | Implemented (other encoders planned) |
 | Catalog | registry metadata plus planned roadmap | 0.2 | Implemented |
 | Blocking | `CandidateGenerator` and all 0.3 rules; recall, pair quality and missed matches with per-rule reasons (`evaluate_blocking`) | 0.3 | Implemented (uploads disabled) |
-| Matching | weighted `Matcher`, decision bands, evaluation, configuration review (`review_matcher`), known-pair mode | 0.3 | Implemented (probabilistic engines planned 0.4) |
-| Resolution | `Resolver`: connected components, constrained single, complete and average linkage, Hungarian | 0.5 subset | Implemented (dendrogram, DBSCAN planned) |
+| Matching | weighted `Matcher`, decision bands, evaluation, configuration review (`review_matcher`), known-pair mode | 0.3 | Implemented |
+| Comparison | `ComparisonSpec` levels, `Comparator`, vectors, declarative description and Python snippet | 0.4 | Implemented (manual levels; no custom code) |
+| Model & EM | manual Fellegi–Sunter tables, labelled estimation, penalized EM with multi-start and cancellation, safe JSON export/import | 0.4 | Implemented (bounded: ≤ 300 iterations, ≤ 5 starts) |
+| Inspector | one pair: levels, bits, waterfall, posterior, weighted similarity side by side | 0.4 | Implemented (synthetic labels) |
+| Evaluation | entity-disjoint held-out split, confusion metrics, live thresholds, PR/ROC, reliability, three recall figures | 0.4 | Implemented (synthetic labels; not production accuracy) |
+| End-to-end demo | prepare → block → compare → fit → score → decide → resolve; REVIEW pairs listed | 0.4 | Implemented |
+| Resolution | `Resolver`: connected components, constrained single, complete and average linkage, Hungarian; score source: weighted or probability (demo result, ACCEPT only unless REVIEW is included) | 0.5 subset / 0.4 | Implemented (dendrogram, DBSCAN planned) |
 | Benchmarks | thin runner over public SDK calls | 0.1+ | Implemented |
 | Docs | repository `docs/` (architecture, ADRs, specifications, roadmap) rendered as Markdown with Mermaid | — | Implemented |
 
@@ -93,6 +100,7 @@ workbench's Python tab and the Catalog screen cover that. Screenshots live in
 | Candidate table | 500 rows shown (statistics cover all candidates) |
 | Graph | 300 nodes rendered; a truncation notice is shown; the table lists every cluster |
 | Benchmarks | ≤ 20,000 records, ≤ 5 repetitions, 120 s, one job at a time |
+| Probabilistic (0.4) | EM ≤ 300 iterations and ≤ 5 starts; ≤ 20,000 candidates or vectors per fit; JSON import ≤ 64 KB; corpus ≤ 5,000 lines; TF-IDF/soft TF-IDF on the Similarity page |
 
 ## Adding an algorithm or workbench
 1. Implement the algorithm in the SDK (never in `idem.web`), with tests and known answers.
@@ -116,6 +124,9 @@ are skipped when either is unavailable. Screenshots of every screen are in `medi
   33 labelled pairs).
 * Matching weights and thresholds are illustrative, not trained or calibrated. Precision and
   recall are computed on the synthetic labels only.
+* Probabilistic screens: models live only in the tab's session; export a model to keep it. EM and
+  labelled fits use the synthetic labels or none (EM), and their output is only as good as the
+  declared prior scope. Warnings are shown next to every fit.
 * No authentication. Do not expose the app beyond loopback.
 * Charts use one neutral palette in both themes. Every chart has a table view or accompanying
   table.

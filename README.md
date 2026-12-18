@@ -6,7 +6,7 @@ IDEM (`idem-er`, import `idem`) is a vendor-neutral, offline, pure-Python SDK fo
 preparation, opaque identity and entity resolution. It is one capability of a future Knowledge
 Graph Platform. It is not a graph store, a service or a pipeline engine.
 
-**Release 0.3.0** provides:
+**Release 0.4.0** provides:
 
 | Area | Since | What |
 |---|---|---|
@@ -15,22 +15,27 @@ Graph Platform. It is not a graph store, a service or a pipeline engine.
 | Opaque identification | 0.1 | HMAC-SHA-256 → 12-character Base64URL tokens (customer, source record, address, entity-address) |
 | Algorithm registry | 0.2 | `idem.algorithms`: discovery, metadata, typed parameters, configured instances |
 | Comparison | 0.2 | 19 similarities and 4 distances (Levenshtein, Damerau–Levenshtein, OSA, Jaro(-Winkler), LCS, Ratcliff–Obershelp, Jaccard, Dice, overlap, cosine, Tversky, token sort/set/partial ratio, n-gram) |
-| Phonetics | 0.2 | Soundex, Metaphone (English) |
+| Phonetics | 0.2, 0.4 | Soundex, Metaphone (0.2); NYSIIS and Double Metaphone with primary/alternate codes (0.4). English-first; see the caveats in `docs/probabilistic.md` |
 | Blocking | 0.3 | Exact, composite, prefix, phonetic, multi-pass, sorted neighborhood, inverted index; provenance, statistics, recall |
 | Matching | 0.3 | Deterministic rules, weighted similarity with explicit missing-value policies, decision bands, evaluation |
+| Comparison levels | 0.4 | Ordered, categorical levels per field pair; missing kept separate; reproducible fingerprints |
+| Probabilistic matching | 0.4 | Fellegi–Sunter posterior probabilities with explicit prior scope; labelled and penalized-EM estimation (multi-start, convergence status); term-frequency adjustment; JSON artifacts with integrity checks |
+| Advanced similarity | 0.4 | TF-IDF cosine and soft TF-IDF over a fitted corpus (sparse, one-to-one alignment) |
+| Evaluation | 0.4 | Held-out, entity-disjoint evaluation: confusion metrics, ROC/PR, Brier, reliability, three recall figures |
 | Resolution | 0.5 subset (early) | Union-find, connected components, constrained single linkage, complete and average linkage, Hungarian assignment |
 | IDEM Lab | optional | Local web workbench (`idem-er[web]`) |
 
-Not yet implemented: probabilistic matching (Fellegi–Sunter and others), approximate blocking,
-advanced phonetics, DBSCAN. See [docs/roadmap-matrix.md](docs/roadmap-matrix.md).
+Not yet implemented: approximate blocking (LSH, MinHash, canopy), supervised classifiers, DBSCAN,
+Splink/DuckDB/RapidFuzz adapters, and the other planned algorithms. See
+[docs/roadmap-matrix.md](docs/roadmap-matrix.md).
 
 Python ≥ 3.11 · **zero runtime dependencies for the core** · no network, telemetry, logging or
 file writes.
 
 ## Install
 ```bash
-uv pip install idem_er-0.3.0-py3-none-any.whl        # core; works offline (or: pip install ...)
-uv pip install "idem_er-0.3.0-py3-none-any.whl[web]"  # + IDEM Lab (NiceGUI, Plotly)
+uv pip install idem_er-0.4.0-py3-none-any.whl        # core; works offline (or: pip install ...)
+uv pip install "idem_er-0.4.0-py3-none-any.whl[web]"  # + IDEM Lab (NiceGUI, Plotly)
 ```
 
 ## Quick start
@@ -86,6 +91,30 @@ clusters = Resolver(ResolutionPolicy("single_linkage", threshold=0.9)).resolve(
     [r.key for r in left + right], edges_from_scores(result.scores)).clusters
 ```
 
+### Probabilistic linkage (0.4)
+```python
+from idem.comparison import AtLeast, Comparator, ComparisonSpec, Exact, Level
+from idem.probabilistic import EMConfig, FellegiSunterEngine, fit_em
+from idem.matching import DecisionPolicy
+from idem.resolution import decisions_to_edges
+
+comparator = Comparator([
+    ComparisonSpec("name", (Level("exact", Exact()), Level("near", AtLeast(0.92)),
+                            Level("other", None)), "similarity.jaro_winkler"),
+    ComparisonSpec("postal_code", (Level("exact", Exact()), Level("other", None)), "similarity.exact"),
+])
+vectors = list(comparator.compare(candidates, records))                  # candidates from blocking
+result = fit_em(comparator, vectors, config=EMConfig(estimate_prior=True, starts=3),
+                prior_scope="candidate_population")                      # no ground truth used
+model = result.model                                                     # check result.status and warnings
+scores = FellegiSunterEngine(model).score(candidates, records)
+policy = DecisionPolicy(accept=0.95, review=0.5, score_type="fs_posterior_probability",
+                        reviewed_fingerprint=model.fingerprint)          # thresholds are your policy
+edges = decisions_to_edges(scores, policy).edges                        # ACCEPT only; REVIEW excluded
+```
+Posterior probabilities are only as good as the prior scope and parameters. Evaluate on held-out
+labels before using them; see [docs/probabilistic.md](docs/probabilistic.md).
+
 ### Composed D&B-style preparation
 See [`examples/dnb_preparation.py`](examples/dnb_preparation.py). All examples use synthetic data.
 
@@ -93,8 +122,9 @@ See [`examples/dnb_preparation.py`](examples/dnb_preparation.py). All examples u
 ```bash
 python -m idem.web --host 127.0.0.1 --port 8080      # then open http://127.0.0.1:8080
 ```
-IDEM Lab has 13 workbench screens (Overview, Text, Address, Organization, Canonicalization,
-Opaque ID, Similarity, Phonetics, Catalog, Blocking, Matching, Resolution, Benchmarks), all
+IDEM Lab has 18 workbench screens (Overview, Text, Address, Organization, Canonicalization,
+Opaque ID, Similarity, Phonetics, Catalog, Blocking, Matching, Resolution, Benchmarks and, for
+0.4, End-to-end demo, Comparison levels, Model & EM, Match inspector and Evaluation), all
 backed by real SDK calls, plus a **Docs** page that renders this repository's `docs/`
 (architecture, ADRs, specifications, roadmap). It runs on loopback only, works offline and keeps state in memory per browser tab.
 See [docs/web.md](docs/web.md) and [media/screenshots/](media/screenshots/).
@@ -123,6 +153,7 @@ See [docs/web.md](docs/web.md) and [media/screenshots/](media/screenshots/).
 | V0.1 traceability | [docs/traceability-v0.1.md](docs/traceability-v0.1.md) |
 | IDEM Lab | [docs/web.md](docs/web.md) |
 | Databricks usage (example) | [docs/databricks.md](docs/databricks.md) |
+| Probabilistic linkage (0.4) | [docs/probabilistic.md](docs/probabilistic.md) |
 | Benchmarks | [docs/benchmarks.md](docs/benchmarks.md) |
 
 ## Development

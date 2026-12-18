@@ -95,5 +95,5 @@ def page(session: Session) -> None:
                 notice(note, "info")
             ui.label(
                 f"Alternate codes: not produced by {', '.join(algorithms.describe(i).name for i, _ in selections)} "
-                "(Double Metaphone and Daitch–Mokotoff are planned for 0.4)."
+                "(Daitch–Mokotoff and the other planned encoders are not implemented yet)."
             ).classes("idem-muted text-sm")

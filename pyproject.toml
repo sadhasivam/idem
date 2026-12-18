@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "idem-er"
-version = "0.3.0"
+version = "0.4.0"
 description = "IDEM - vendor-neutral entity resolution and identity SDK: preparation, opaque identity, comparison, blocking, matching and resolution"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -1,6 +1,6 @@
 # Roadmap and catalog completion matrix
 
-Status: **Done** (implemented, tested, in the wheel) · **Done (early)** (roadmap 0.5 item delivered in 0.3.0) · **Planned** (no code exists). Backend: `py` native Python, `stdlib` standard library, `opt:<x>` optional extra.
+Status: **Done** (implemented, tested, in the wheel) · **Done (early)** (roadmap 0.5 item delivered in 0.3.0) · **Planned** (no code exists). Release column: the roadmap release that introduced the item. Backend: `py` native Python, `stdlib` standard library, `opt:<x>` optional extra.
 
 Per-algorithm specifications for registered algorithms: `docs/algorithms.md` (generated from the registry). Tests: `tests/unit/test_similarity.py`, `test_phonetics_registry.py`, `test_linkage.py` and the 0.1 suites.
 
@@ -13,8 +13,15 @@ Per-algorithm specifications for registered algorithms: `docs/algorithms.md` (ge
 | `idem.similarity`, `idem.phonetics` | 0.2 | Done | `test_similarity.py`, `test_phonetics_registry.py` |
 | `idem.contracts.linkage`, `idem.blocking`, `idem.matching`, `idem.evaluation` | 0.3 | Done | `test_linkage.py` |
 | `idem.resolution` (subset) | 0.5 | Done (early) | `test_linkage.py` |
-| Optional Splink / DuckDB / RapidFuzz adapters | 0.4 | Planned | — |
+| `idem.comparison` (levels, vectors, fingerprints) | 0.4 | Done | `test_comparison.py` |
+| `idem.probabilistic` (Fellegi–Sunter, labelled and EM estimation, term frequency, artifacts) | 0.4 | Done | `test_probabilistic_model.py`, `test_probabilistic_estimation.py`, `test_tfidf.py` |
+| `idem.evaluation` probabilistic metrics, splits and recall figures | 0.4 | Done | `test_evaluation_probabilistic.py` |
+| `idem.matching.engine` protocols; `DecisionPolicy` score-type binding | 0.4 | Done | `test_decisions_resolution.py` |
+| `idem.resolution.decisions_to_edges` (probability bridge) | 0.4 | Done | `test_decisions_resolution.py` |
+| Differential checks: Splink 5.0.0 (Fellegi–Sunter), Abydos 0.5.0 (NYSIIS, Double Metaphone) | 0.4 | Done (optional dev tests) | `tests/differential/` (skipped unless installed) |
+| Optional Splink / DuckDB / RapidFuzz runtime adapters | 0.4 | Planned | — |
 | IDEM Lab (`idem.web`, optional `web` extra) | — | Done | `tests/web/` |
+| IDEM Lab probabilistic screens (0.4) | 0.4 | Done | `tests/web/test_probabilistic_ui.py`, `test_adapters_probabilistic.py` |
 
 ## Algorithm catalog
 
@@ -31,8 +38,8 @@ Per-algorithm specifications for registered algorithms: `docs/algorithms.md` (ge
 | Text | Token n-grams | 0.2 | py | Done | `idem.text.token_ngrams` |
 | Text | Script-aware transliteration | 0.4 | opt (TBD) | Planned | Needs library/licence review |
 | Opaque identification | HMAC-SHA-256 12-char Base64URL | 0.1 | stdlib | Done |  |
-| Retrieval signatures | SimHash | 0.4 | py | Planned | Not an identifier |
-| Retrieval signatures | MinHash | 0.4 | py | Planned |  |
+| Retrieval signatures | SimHash | 0.4 | py | Planned | Not an identifier. Out of 0.4 P0/P1 scope |
+| Retrieval signatures | MinHash | 0.4 | py | Planned | Out of 0.4 P0/P1 scope |
 | Character comparison | Exact | 0.2 | py | Done | `similarity.exact` |
 | Character comparison | Hamming | 0.2 | py | Done | Equal lengths required |
 | Character comparison | Levenshtein | 0.2 | py | Done | Rolling row, cutoff sentinel |
@@ -55,13 +62,13 @@ Per-algorithm specifications for registered algorithms: `docs/algorithms.md` (ge
 | Token/vector | Partial ratio | 0.2 | py | Done | Exhaustive windows; ≤ 1000 code points |
 | Token/vector | Character n-gram similarity | 0.2 | py | Done | Dice over n-gram multisets |
 | Advanced comparison | Weighted ratio | 0.4 | py, opt:rapidfuzz | Planned | Definition needed first |
-| Advanced comparison | TF-IDF cosine | 0.4 | py | Planned |  |
-| Advanced comparison | Soft TF-IDF | 0.4 | py | Planned |  |
+| Advanced comparison | TF-IDF cosine | 0.4 | py | Done | Fitted corpus (`idem.similarity.TfidfModel`); registry metadata only |
+| Advanced comparison | Soft TF-IDF | 0.4 | py | Done | One-to-one alignment (documented deviation from Cohen et al.); `idem.similarity.soft_tfidf.SoftTfidf` |
 | Phonetics | Soundex | 0.2 | py | Done | American Soundex; English |
 | Phonetics | Metaphone | 0.2 | py | Done | Original Philips rules; English |
 | Phonetics | Refined Soundex | 0.4 | py | Planned |  |
-| Phonetics | Double Metaphone | 0.4 | py | Planned |  |
-| Phonetics | NYSIIS | 0.4 | py | Planned |  |
+| Phonetics | Double Metaphone | 0.4 | py | Done | Primary and alternate codes; English-first; golden + optional Abydos check |
+| Phonetics | NYSIIS | 0.4 | py | Done | Original rules only; golden + optional Abydos check |
 | Phonetics | Match Rating Approach | 0.4 | py | Planned |  |
 | Phonetics | Daitch–Mokotoff Soundex | 0.4 | py | Planned |  |
 | Phonetics | Cologne Phonetics | 0.4 | py | Planned |  |
@@ -77,8 +84,8 @@ Per-algorithm specifications for registered algorithms: `docs/algorithms.md` (ge
 | Approximate blocking | MinHash LSH | 0.4 | py | Planned |  |
 | Matching | Deterministic rules | 0.3 | py | Done | `DeterministicMatcher` with reasons |
 | Matching | Weighted similarity | 0.3 | py | Done | `Matcher`; renormalize/penalize/abstain |
-| Statistical matching | Fellegi–Sunter | 0.4 | py, opt:splink | Planned |  |
-| Statistical matching | Expectation maximization | 0.4 | py | Planned |  |
+| Statistical matching | Fellegi–Sunter | 0.4 | py, opt:splink | Done | Native; optional Splink differential check (22 pairs) |
+| Statistical matching | Expectation maximization | 0.4 | py | Done | Penalized (MAP) EM, multi-start, label-switch check; no ground truth |
 | Statistical matching | Bayesian record linkage | 0.4 | opt (TBD) | Planned |  |
 | Statistical matching | Logistic regression | 0.4 | py / opt | Planned |  |
 | Statistical matching | Decision trees | 0.4 | py / opt | Planned |  |
@@ -93,4 +100,4 @@ Per-algorithm specifications for registered algorithms: `docs/algorithms.md` (ge
 | Resolution | Maximum weight matching | 0.5 | py | Planned | General graphs (blossom); bipartite case covered by Hungarian |
 | Resolution | DBSCAN | 0.6 | py | Planned |  |
 
-Totals: 46 Done (incl. early 0.5 items), 26 Planned, 0 Blocked.
+Totals: 52 Done (incl. early 0.5 items), 20 Planned, 0 Blocked (algorithm catalog rows only).

@@ -93,6 +93,8 @@ def test_registry_metadata_matches_behaviour() -> None:
         ("JOHN SMITH", "SMITH JOHN"),
     ]
     for spec in algorithms.list(category="similarity"):
+        if spec.fitted:
+            continue  # needs a fitted corpus model; covered in test_probabilistic.py
         fn = algorithms.create(spec.id)
         for a, b in samples:
             if spec.short_id == "hamming" and len(a) != len(b):
@@ -105,5 +107,12 @@ def test_registry_metadata_matches_behaviour() -> None:
 
 def test_planned_algorithms_not_registered() -> None:
     ids = algorithms.REGISTRY.ids()
-    for planned in ("needleman_wunsch", "fellegi_sunter", "double_metaphone", "simhash", "dbscan"):
+    for planned in (
+        "needleman_wunsch",
+        "smith_waterman",
+        "simhash",
+        "minhash",
+        "dbscan",
+        "daitch_mokotoff",
+    ):
         assert not any(planned in i for i in ids)

@@ -71,7 +71,7 @@ class AlgorithmSpec:
     version: str
     category: Category
     family: str
-    function: Callable[..., Any] = field(repr=False, compare=False)
+    function: Callable[..., Any] | None = field(default=None, repr=False, compare=False)
     input_type: str = "str, str"
     output_type: str = "float"
     units: str = "similarity ratio"
@@ -90,6 +90,9 @@ class AlgorithmSpec:
     security_suitable: bool = False
     references: tuple[str, ...] = ()
     notes: str = ""
+    #: True when the algorithm needs a fitted model (e.g. TF-IDF). Such entries are listed
+    #: for discovery but cannot be created from the registry; use the fitted model's API.
+    fitted: bool = False
 
     @property
     def short_id(self) -> str:
@@ -98,7 +101,8 @@ class AlgorithmSpec:
     @property
     def is_pairwise_similarity(self) -> bool:
         return (
-            self.category == "similarity"
+            not self.fitted
+            and self.category == "similarity"
             and self.score_range == (0.0, 1.0)
             and self.input_type == "str, str"
         )
@@ -133,7 +137,10 @@ class ConfiguredAlgorithm:
         return self._params
 
     def __call__(self, *args: Any) -> Any:
-        return self._spec.function(*args, **self._params)
+        function = self._spec.function
+        if function is None:
+            raise ConfigurationError(f"{self._spec.id} is metadata only; it has no executable")
+        return function(*args, **self._params)
 
     def __repr__(self) -> str:
         return f"ConfiguredAlgorithm({self.spec.id!r}, params={dict(self.params)!r})"
@@ -176,6 +183,10 @@ class AlgorithmRegistry:
 
     def create(self, algorithm_id: str, **params: Any) -> ConfiguredAlgorithm:
         spec = self.describe(algorithm_id)
+        if spec.fitted:
+            raise ConfigurationError(
+                f"{spec.id} needs a fitted model; create and fit it through its own API"
+            )
         known = {p.name: p for p in spec.parameters}
         unknown = sorted(set(params) - set(known))
         if unknown:

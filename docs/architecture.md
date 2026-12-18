@@ -1,4 +1,4 @@
-# IDEM architecture (0.3)
+# IDEM architecture (0.4)
 
 IDEM is an **algorithm-first library**: every operation can be called on its own, and the
 composed `EntityPreparer` is optional. It is one capability inside a future Knowledge Graph
@@ -18,12 +18,16 @@ Platform. It does **not** store data, build graphs, serve requests or orchestrat
 | Adapters | `idem.mapping` | `AttributeMapping`, `map_rows`, streaming `read_csv` |
 | Algorithms (0.2) | `idem.algorithms`, `idem.similarity`, `idem.phonetics` | Registry metadata and configured instances; direct comparison and phonetic functions |
 | Linkage (0.3) | `idem.contracts.linkage`, `idem.blocking`, `idem.matching`, `idem.evaluation` | Records, candidate generation, weighted and rule-based matching, decision bands, evaluation |
-| Resolution (0.5 subset) | `idem.resolution` | Union-find, constrained and linkage clustering, Hungarian assignment |
+| Resolution (0.5 subset) | `idem.resolution` (`adapters`: decisions to edges, 0.4) | Union-find, constrained and linkage clustering, Hungarian assignment; probability edges only through explicit score selection |
+| Comparison (0.4) | `idem.comparison` | Ordered comparison levels, `Comparator`, typed vectors with fingerprints |
+| Probabilistic (0.4) | `idem.probabilistic` | Fellegi–Sunter model and artifacts, labelled and penalized-EM estimation, term-frequency adjustment, scoring engine |
+| Similarity and phonetics (0.4) | `idem.similarity.tfidf`, `idem.similarity.soft_tfidf`, `idem.phonetics.nysiis`, `idem.phonetics.double_metaphone` | Fitted TF-IDF and soft TF-IDF; NYSIIS and Double Metaphone |
+| Matching engines (0.4) | `idem.matching.engine` | `MatchingEngine` and `ScoredPair` protocols for injected engines |
 | Workbench (optional) | `idem.web` | IDEM Lab (NiceGUI); consumer only, `web` extra |
 
 Dependency direction: contracts ← text ← address/organization ← identity ← preparation;
-text ← similarity/phonetics ← algorithms ← blocking ← matching ← resolution. Nothing in the core
-imports `idem.web`.
+text ← similarity/phonetics ← algorithms ← blocking ← matching ← resolution; comparison ← probabilistic
+← resolution.adapters. Nothing in the core imports `idem.web`.
 `identity` never imports address *processing*; it only reads `AddressResult` contracts. A
 customer token can be produced without any address code running (this is tested).
 

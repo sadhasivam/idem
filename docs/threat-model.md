@@ -1,4 +1,4 @@
-# Threat model and security notes (0.1)
+# Threat model and security notes (0.1, updated for 0.4)
 
 ## Assets
 Raw names, addresses and identifiers (PII / confidential). Token keys. Tokens (pseudonymous
@@ -21,6 +21,9 @@ by static import analysis and by running the full flow with sockets disabled.
 | Unexpected token change after an upgrade | Versions reported on every result (sdk, provider, rules, canonical schema) | Caller keeps crosswalks and plans migrations |
 | Resource exhaustion from huge inputs | Per-field length limit (256), line limit (6), parser token limit (24), checked before processing | Batch sizing is up to the caller |
 | Deserializing untrusted code | No pickle or eval. Rule data is JSON shipped inside the package | - |
+| Untrusted model artifacts (0.4) | `FellegiSunterModel.from_json` parses JSON only, rebuilds the comparator from declarative entries, binds custom functions and predicates only from caller mappings, and verifies the comparator and model fingerprints. The Lab import is limited to 64 KB. Frequency counts are not exported by default | A tampered artifact with a re-computed fingerprint is not detected. Treat model files like code-adjacent configuration: review them and sign or store them in a controlled location |
+| Re-identification from model artifacts (0.4) | Exports contain parameters, levels, prior and a summary digest. Record values and frequency counts are absent by default; repr and errors never show values | Frequency counts (`include_frequency_values=True`) and TF-IDF vocabularies reveal names and identifiers. Export them only under the same controls as the raw data |
+| Learned weights leaking labels (0.4) | Labelled estimation uses only the labels the caller provides; unlabelled pairs are never negatives by default | Labelled m/u derived from a small or non-representative sample can encode that sample's bias; check the warnings and held-out evaluation |
 | Supply chain | Zero runtime dependencies | Pin build tooling. Verify wheel hashes in Artifactory |
 
 ## Not provided

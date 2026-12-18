@@ -4,10 +4,13 @@ from typing import Any
 
 from nicegui import ui
 
+from idem.errors import ConfigurationError
 from idem.resolution import METHODS
 from idem.web import adapters_linkage as L
+from idem.web import adapters_probabilistic as P
 from idem.web.components.widgets import kv_rows, notice, page_header, panel, section, table
-from idem.web.pages.linkage_common import linkage_state, metric_tiles
+from idem.web.pages.linkage_common import metric_tiles
+from idem.web.pages.probabilistic_common import probabilistic_store
 from idem.web.session import Session
 
 METHOD_LABELS = {
@@ -21,11 +24,11 @@ assert set(METHOD_LABELS) == set(METHODS)
 
 
 def page(session: Session) -> None:
-    link = linkage_state(session)
     state = session.form(
         "resolution",
-        {"method": "single_linkage", "threshold": 0.9, "cannot": "", "must": "", "search": ""},
-    )
+        {"method": "single_linkage", "threshold": 0.9, "cannot": "", "must": "", "search": "",
+         "source": "weighted", "include_review": False},
+    )  # fmt: skip
 
     def reset() -> None:
         session.reset_form("resolution")
@@ -50,6 +53,19 @@ def page(session: Session) -> None:
             "info",
         )
     with panel():
+        with ui.row().classes("w-full gap-3 items-center idem-stack-sm"):
+            ui.select(
+                {
+                    "weighted": "Weighted similarity (Matching page)",
+                    "probabilistic": "Probabilistic: posterior probability (End-to-end demo)",
+                },
+                label="Score source",
+            ).bind_value(state, "source").props("outlined dense").classes("w-96").mark(
+                "score-source"
+            )
+            ui.switch("Include REVIEW pairs").bind_value(
+                state, "include_review"
+            ).bind_visibility_from(state, "source", value="probabilistic")
         with ui.row().classes("w-full gap-3 items-center idem-stack-sm"):
             ui.select(METHOD_LABELS, label="Algorithm / policy").bind_value(state, "method").props(
                 "outlined dense"
@@ -91,17 +107,34 @@ def page(session: Session) -> None:
     def run() -> None:
         out.clear()
         with out:
-            src = data()
+            prob = state["source"] == "probabilistic"
             try:
+                if prob:
+                    store = probabilistic_store(session)
+                    result = store.get("pipeline")
+                    dataset = store.get("pipeline_dataset")
+                    if result is None or dataset is None:
+                        raise ConfigurationError(
+                            "Run the end-to-end demo first (Pipeline page), or choose weighted similarity."
+                        )
+                    src, edges, notes = P.resolution_source(
+                        result, dataset, include_review=bool(state["include_review"])
+                    )
+                    for note in notes:
+                        notice(note, "info")
+                else:
+                    src, edges = data(), None
                 r = L.run_resolution(
                     src["scores"],
                     src["nodes"],
                     src["records"],
                     method=state["method"],
-                    threshold=float(state["threshold"]),
+                    # Probability edges are already filtered by the decision policy.
+                    threshold=0.0 if prob else float(state["threshold"]),
                     review=src.get("review"),
                     cannot_link=state["cannot"] or "",
                     must_link=state["must"] or "",
+                    edges=edges,
                 )
             except Exception as exc:
                 notice(L.safe_error(exc), "err")
@@ -279,6 +312,5 @@ def page(session: Session) -> None:
                     [("a", "A"), ("b", "B"), ("score", "Score"), ("reason", "Reason")],
                     pagination=10,
                 )
-            _ = link
 
     run()

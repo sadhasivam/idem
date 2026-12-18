@@ -17,9 +17,22 @@ class Decision(StrEnum):
     INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
 
 
+#: Score types a DecisionPolicy may be bound to. Match weights are log-likelihood ratios and are
+#: refused: a probability threshold must never be applied to a log weight.
+SUPPORTED_SCORE_TYPES: tuple[str, ...] = ("weighted_similarity", "fs_posterior_probability")
+REFUSED_SCORE_TYPES: dict[str, str] = {
+    "fs_match_weight": (
+        "a match weight is an unbounded log2 likelihood ratio, not a probability; decide on "
+        "fs_posterior_probability"
+    ),
+}
+
+
 class _Scored(Protocol):
     @property
     def score(self) -> float | None: ...
+    @property
+    def score_type(self) -> str: ...
     @property
     def config_fingerprint(self) -> str | None: ...
 
@@ -28,6 +41,10 @@ class _Scored(Protocol):
 class DecisionPolicy:
     """score ≥ accept -> ACCEPT; review ≤ score < accept -> REVIEW; else REJECT;
     None -> INSUFFICIENT_EVIDENCE.
+
+    ``score_type`` binds the policy to one score type (``weighted_similarity`` or
+    ``fs_posterior_probability``); scores of any other type are refused. Match weights
+    (``fs_match_weight``) cannot be bound at all.
 
     ``reviewed_fingerprint`` binds the policy to a matcher configuration that was reviewed
     against labelled data (``MatcherReview.fingerprint``). :meth:`decide_pair` then refuses
@@ -38,8 +55,13 @@ class DecisionPolicy:
     accept: float
     review: float | None = None
     reviewed_fingerprint: str | None = None
+    score_type: str = "weighted_similarity"
 
     def __post_init__(self) -> None:
+        if self.score_type in REFUSED_SCORE_TYPES:
+            raise ConfigurationError(REFUSED_SCORE_TYPES[self.score_type])
+        if self.score_type not in SUPPORTED_SCORE_TYPES:
+            raise ConfigurationError(f"unsupported score type; use one of {SUPPORTED_SCORE_TYPES}")
         for value in (self.accept, self.review):
             if value is not None and (not math.isfinite(value) or not 0.0 <= value <= 1.0):
                 raise ConfigurationError("thresholds must be in [0, 1]")
@@ -51,7 +73,12 @@ class DecisionPolicy:
         return self.reviewed_fingerprint is not None
 
     def decide_pair(self, pair: _Scored) -> Decision:
-        """Decide a scored pair, enforcing the reviewed configuration when one is bound."""
+        """Decide a scored pair. The score type must match the policy's, and the configuration must
+        match the reviewed one when a fingerprint is bound."""
+        if pair.score_type != self.score_type:
+            raise ConfigurationError(
+                f"policy is bound to {self.score_type!r} but the score is {pair.score_type!r}"
+            )
         if self.reviewed_fingerprint is not None and (
             pair.config_fingerprint != self.reviewed_fingerprint
         ):

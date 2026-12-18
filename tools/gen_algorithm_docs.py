@@ -10,8 +10,10 @@ from idem import __version__, algorithms
 
 def main() -> None:
     print("# Algorithm specifications (registry)\n")
-    print(f"Generated from `idem.algorithms` (idem {__version__}). Every entry is implemented, tested and registered; "
-          "planned algorithms are listed in `docs/roadmap-matrix.md` and are not registered.\n")
+    print(f"Generated from `idem.algorithms` (idem {__version__}). Every entry is implemented and tested. "
+          "Entries marked *fitted* are metadata for corpus models you fit yourself (for example "
+          "`idem.similarity.TfidfModel`) and cannot be created from the registry. Planned algorithms are "
+          "listed in `docs/roadmap-matrix.md` and are not registered.\n")
     print("Conventions: Unicode code points (not graphemes); `None` inputs are rejected (callers choose a missing-value "
           "policy); similarities are in [0, 1] and are never match probabilities.\n")
     for category in ("similarity", "distance", "phonetic", "text"):
@@ -33,6 +35,8 @@ def main() -> None:
                 print(f"- **Parameters:** {params}")
             if s.references:
                 print(f"- **References:** {'; '.join(s.references)}")
+            if s.fitted:
+                print("- **Fitted model:** yes (metadata only; not executable from the registry)")
             if s.notes:
                 print(f"- **Notes:** {s.notes}")
             print()

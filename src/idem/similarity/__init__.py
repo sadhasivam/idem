@@ -22,6 +22,7 @@ from idem.similarity.character import (
     osa_similarity,
     ratcliff_obershelp,
 )
+from idem.similarity.tfidf import TfidfModel, tokenize
 from idem.similarity.token import (
     cosine,
     jaccard,
@@ -35,6 +36,7 @@ from idem.similarity.token import (
 )
 
 __all__ = [
+    "TfidfModel",
     "cosine",
     "damerau_levenshtein",
     "damerau_levenshtein_similarity",
@@ -59,5 +61,6 @@ __all__ = [
     "sorensen_dice",
     "token_set_ratio",
     "token_sort_ratio",
+    "tokenize",
     "tversky",
 ]

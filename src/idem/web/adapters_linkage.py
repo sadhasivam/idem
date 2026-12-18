@@ -422,14 +422,18 @@ def run_resolution(
     review: float | None,
     cannot_link: str = "",
     must_link: str = "",
+    edges: Sequence[Edge] | None = None,
 ) -> dict[str, Any]:
+    """Resolve scored pairs. Pass ``edges`` (from ``decisions_to_edges``) to resolve decisions instead
+    of raw weighted scores; ``scores`` is then ignored."""
     policy = ResolutionPolicy(
         method=cast(Method, method),
         threshold=threshold,
         cannot_link=tuple(parse_pairs(cannot_link, nodes)),
         must_link=tuple(parse_pairs(must_link, nodes)),
     )
-    edges = [Edge.of(s.left, s.right, s.score) for s in scores if s.score is not None]
+    if edges is None:
+        edges = [Edge.of(s.left, s.right, s.score) for s in scores if s.score is not None]
     resolution = Resolver(policy).resolve(nodes, edges)
     return {
         "resolution": resolution,

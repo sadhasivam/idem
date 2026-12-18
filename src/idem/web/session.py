@@ -33,6 +33,8 @@ class Session:
     _test_key: bytes | None = None
     key_generation: int = 0
     closed: bool = False
+    #: Session-only computed objects (datasets, fitted models). Never shown, exported or logged.
+    cache: dict[str, Any] = field(default_factory=dict)
 
     def form(self, page: str, defaults: dict[str, Any]) -> dict[str, Any]:
         state = self.forms.setdefault(page, {})
@@ -66,5 +68,6 @@ class Session:
             self.cancel_event.set()
         self._test_key = None
         self.forms.clear()
+        self.cache.clear()
         self.history.clear()
         self.nav_links.clear()

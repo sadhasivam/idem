@@ -69,7 +69,11 @@ def sidebar(session: Session) -> ui.left_drawer:
     ):
         for group in GROUPS:
             ui.label(group).classes("idem-group")
+            subgroup = ""
             for item in (n for n in NAV if n.group == group):
+                if item.subgroup and item.subgroup != subgroup:
+                    ui.label(item.subgroup).classes("idem-muted text-xs px-2 pt-2 pb-1")
+                subgroup = item.subgroup
                 classes = "idem-nav" + (" planned" if item.status == "planned" else "")
                 with ui.link(target=item.path).classes(classes).mark(f"nav-{item.key}") as link:
                     ui.label(item.label)

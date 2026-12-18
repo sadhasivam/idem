@@ -43,8 +43,10 @@ from idem.blocking import (
     PrefixBlock,
     SortedNeighborhood,
 )
+from idem.comparison import Comparator
 from idem.contracts import Address, EntityRecord
 from idem.errors import CanonicalizationError, ConfigurationError, InputTypeError, KeyPolicyError
+from idem.evaluation import split_entity_disjoint, sweep
 from idem.identity import (
     MIN_KEY_BYTES,
     TOKEN_LENGTH,
@@ -59,7 +61,8 @@ from idem.identity import (
 from idem.matching import DeterministicMatcher, Matcher
 from idem.organization import LegalSuffixPolicy, OrganizationNamePolicy, normalize_organization_name
 from idem.preparation import EntityPreparer, PreparationPolicy
-from idem.resolution import Resolver, UnionFind, assign, connected_components
+from idem.probabilistic import FellegiSunterModel, TermFrequency, fit_em, fit_labeled
+from idem.resolution import Resolver, UnionFind, assign, connected_components, decisions_to_edges
 
 # ---------------------------------------------------------------------------
 # Limits enforced by the web layer (in addition to SDK input limits)
@@ -927,6 +930,70 @@ _IMPLEMENTED: tuple[tuple[str, str, str, Callable[..., Any] | None, str | None, 
         "resolution",
         "python",
     ),
+    (
+        "Comparison",
+        "Comparison levels and vectors (ordered, missing kept separate)",
+        "idem.comparison.Comparator",
+        Comparator,
+        "comparison",
+        "python",
+    ),
+    (
+        "Probabilistic",
+        "Fellegi–Sunter posterior (explicit parameters, JSON artifacts)",
+        "idem.probabilistic.FellegiSunterModel",
+        FellegiSunterModel,
+        "model",
+        "python",
+    ),
+    (
+        "Probabilistic",
+        "Labelled m/u estimation (pseudocount smoothing)",
+        "idem.probabilistic.fit_labeled",
+        fit_labeled,
+        "model",
+        "python",
+    ),
+    (
+        "Probabilistic",
+        "Penalized EM (seeded multi-start, convergence status)",
+        "idem.probabilistic.fit_em",
+        fit_em,
+        "model",
+        "python",
+    ),
+    (
+        "Probabilistic",
+        "Term-frequency adjustment (exact agreement only)",
+        "idem.probabilistic.TermFrequency",
+        TermFrequency,
+        "model",
+        "python",
+    ),
+    (
+        "Evaluation",
+        "Threshold sweep, ROC/PR, Brier, reliability, recall split",
+        "idem.evaluation.sweep",
+        sweep,
+        "evaluation",
+        "python",
+    ),
+    (
+        "Evaluation",
+        "Entity-disjoint split",
+        "idem.evaluation.split_entity_disjoint",
+        split_entity_disjoint,
+        "evaluation",
+        "python",
+    ),
+    (
+        "Resolution",
+        "Decisions to edges (score type and fingerprint checked)",
+        "idem.resolution.decisions_to_edges",
+        decisions_to_edges,
+        "resolution",
+        "python",
+    ),
 )
 
 _REGISTRY_SCREENS = {
@@ -953,7 +1020,7 @@ PLANNED: tuple[tuple[str, str, str, str | None], ...] = tuple(
             "Advanced comparison",
             "0.4",
             "similarity",
-            ["Weighted ratio", "TF-IDF cosine", "Soft TF-IDF"],
+            ["Weighted ratio"],
         ),
         (
             "Phonetics",
@@ -961,8 +1028,6 @@ PLANNED: tuple[tuple[str, str, str, str | None], ...] = tuple(
             "phonetics",
             [
                 "Refined Soundex",
-                "Double Metaphone",
-                "NYSIIS",
                 "Match Rating Approach",
                 "Daitch–Mokotoff Soundex",
                 "Cologne Phonetics",
@@ -979,8 +1044,6 @@ PLANNED: tuple[tuple[str, str, str, str | None], ...] = tuple(
             "0.4",
             "matching",
             [
-                "Fellegi–Sunter",
-                "Expectation maximization",
                 "Bayesian record linkage",
                 "Logistic regression",
                 "Decision trees",

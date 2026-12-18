@@ -33,6 +33,11 @@ ROUTES = [
     "/blocking",
     "/matching",
     "/resolution",
+    "/pipeline",
+    "/comparison",
+    "/model",
+    "/inspector",
+    "/evaluation",
     "/benchmarks",
 ]
 RUN_LABELS = (
@@ -45,6 +50,11 @@ RUN_LABELS = (
     "Encode names",
     "Generate candidates",
     "Run matching",
+    "Run the end-to-end demo",
+    "Run EM",
+    "Build and validate model",
+    "Split, fit and evaluate held-out pairs",
+    "Fit corpus and compare",
 )
 
 

@@ -172,6 +172,22 @@ def similarity_snippet(
     return "\n".join(lines)
 
 
+def _code_text(value: Any) -> str:
+    """Single code, or 'primary / alternate' for tuple-valued encoders (Double Metaphone)."""
+    if isinstance(value, tuple):
+        primary = value[0] if value else ""
+        alternate = value[1] if len(value) > 1 else ""
+        if not primary and not alternate:
+            return "(no letters)"
+        return f"{primary or '∅'} / {alternate or '∅'}"
+    return value or "(no letters)"
+
+
+def _code_key(value: Any) -> tuple[str, ...]:
+    """Equality key: both codes for tuples, so an alternate match alone is not reported as equal."""
+    return tuple(value) if isinstance(value, tuple) else (value,)
+
+
 def run_phonetics(
     a: str, b: str, selections: Sequence[tuple[str, Mapping[str, Any]]]
 ) -> dict[str, Any]:
@@ -184,9 +200,9 @@ def run_phonetics(
             {
                 "id": spec.id,
                 "name": spec.name,
-                "code_a": ca or "(no letters)",
-                "code_b": cb or "(no letters)",
-                "equal": "yes" if ca and ca == cb else "no",
+                "code_a": _code_text(ca),
+                "code_b": _code_text(cb),
+                "equal": "yes" if _code_key(ca) and _code_key(ca) == _code_key(cb) else "no",
                 "languages": ", ".join(spec.languages),
                 "params": dict(fn.params),
             }
@@ -194,6 +210,7 @@ def run_phonetics(
     notes = [
         "Phonetic agreement is a blocking/comparison signal, not a calibrated score or proof of identity.",
         "Encoders are defined for English; only ASCII letters A-Z are encoded, other characters are ignored.",
+        "Double Metaphone shows primary / alternate codes; the alternate equals the primary when there is no second pronunciation.",
     ]
     if any(not ch.isascii() and ch.isalpha() for ch in a + b):
         notes.append(
